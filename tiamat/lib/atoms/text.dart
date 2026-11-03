@@ -214,6 +214,7 @@ class Text extends StatelessWidget {
     BuildContext context,
     Color color, {
     double saturationMultiplier = 1,
+    double maxLightnessOnLight = 0.7,
   }) {
     var hsl = HSLColor.fromColor(color);
     double lightness = hsl.lightness;
@@ -221,7 +222,7 @@ class Text extends StatelessWidget {
     if (Theme.of(context).brightness == Brightness.dark) {
       lightness = clampDouble(hsl.lightness, 0.75, 1);
     } else {
-      lightness = clampDouble(hsl.lightness, 0, 0.7);
+      lightness = clampDouble(hsl.lightness, 0, maxLightnessOnLight);
     }
 
     return HSLColor.fromAHSL(
