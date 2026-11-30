@@ -658,13 +658,18 @@ class MessageInputState extends State<MessageInput> {
       }
     }
 
-    if (widget.disableEnterToSend != true) {
-      if (event.logicalKey == LogicalKeyboardKey.enter && event is KeyUpEvent) {
-        if (autoFillSelection != null && autoFillRange != null) {
+    if (event.logicalKey == LogicalKeyboardKey.enter) {
+      if (autoFillSelection != null && autoFillRange != null) {
+        if (event is KeyUpEvent) {
           applyAutoFill(autoFillResults![autoFillSelection!]);
-          return KeyEventResult.handled;
         }
 
+        return KeyEventResult.handled;
+      }
+    }
+
+    if (widget.disableEnterToSend != true) {
+      if (event.logicalKey == LogicalKeyboardKey.enter && event is KeyUpEvent) {
         if (HardwareKeyboard.instance.isShiftPressed ||
             shiftPressed ||
             shiftPressedOnLastEnterDown) {
