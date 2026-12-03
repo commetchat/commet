@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:collection/collection.dart';
 import 'package:commet/client/client.dart';
@@ -11,6 +12,7 @@ import 'package:commet/client/matrix/matrix_mxc_image_provider.dart';
 import 'package:commet/client/matrix/matrix_room.dart';
 import 'package:commet/client/matrix/timeline_events/matrix_timeline_event.dart';
 import 'package:commet/client/timeline_events/timeline_event.dart';
+import 'package:commet/config/build_config.dart';
 import 'package:commet/debug/log.dart';
 import 'package:commet/ui/navigation/adaptive_dialog.dart';
 import 'package:commet/utils/image_or_icon.dart';
@@ -20,6 +22,7 @@ import 'package:matrix/matrix.dart' as mx;
 import 'package:matrix/matrix_api_lite/model/sync_update.dart';
 import 'package:matrix/matrix_api_lite/utils/try_get_map_extension.dart';
 import 'package:tiamat/config/style/theme_json_converter.dart';
+import 'package:uuid/uuid.dart';
 
 class MatrixActivitiesComponent
     implements
@@ -321,5 +324,68 @@ class MatrixActivitiesComponent
 
         break;
     }
+  }
+
+  @override
+  Future<void> installWebXdcActivity(
+    WebXdcAppMetadata parsedInfo,
+    Uint8List data,
+    String fileName, {
+    Function(String)? progressCallback,
+  }) async {
+    var mx = (room.client as MatrixClient).matrixClient;
+
+    progressCallback?.call("Uploading app...");
+    final appMxc = await mx.uploadContent(data);
+
+    Map<String, dynamic> content = {
+      "name": parsedInfo.displayName,
+      "url": appMxc.toString(),
+    };
+
+    if (parsedInfo.iconData != null) {
+      progressCallback?.call("Uploading icon...");
+      var iconMxc = await mx.uploadContent(parsedInfo.iconData!);
+
+      content["icon"] = iconMxc.toString();
+      content["icon_mime"] = parsedInfo.iconMimeType!;
+    }
+
+    var uuid = const Uuid();
+    var id = uuid.v4();
+
+    progressCallback?.call("Installing to room...");
+    await mx.setRoomStateWithKey(
+      room.identifier,
+      "chat.commet.webxdc-adapter.app",
+      id,
+      content,
+    );
+
+    progressCallback?.call("Starting session...");
+    await room.matrixRoom.sendEvent({
+      "application_key": id,
+    }, type: "chat.commet.webxdc-adapter.session_start");
+
+    var widgetsComp = room.client.getComponent<WidgetComponent>();
+
+    var widgets = widgetsComp!.getWidgets(room);
+
+    if (widgets.any((i) => i.type == "chat.commet.webxdc-adapter") == false) {
+      progressCallback?.call("Installing widget...");
+
+      await widgetsComp.addWidget(
+        url: BuildConfig.webxdcRunnerUrl,
+        room: room,
+        widgetName: "webxdc",
+        widgetType: "chat.commet.webxdc-adapter",
+      );
+    }
+  }
+
+  @override
+  bool get canInstallWebxdcApp {
+    return room.matrixRoom.canChangeStateEvent("im.vector.modular.widgets") &&
+        room.matrixRoom.canChangeStateEvent("chat.commet.webxdc-adapter.app");
   }
 }
