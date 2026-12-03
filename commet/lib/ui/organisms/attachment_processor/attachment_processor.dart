@@ -1,9 +1,13 @@
 import 'dart:io';
 
 import 'package:commet/client/attachment.dart';
+import 'package:commet/client/components/activities/activities_component.dart';
+import 'package:commet/client/room.dart';
 import 'package:commet/ui/atoms/scaled_safe_area.dart';
 import 'package:commet/ui/molecules/file_preview.dart';
 import 'package:commet/ui/molecules/video_player/video_player_controller.dart';
+import 'package:commet/ui/navigation/adaptive_dialog.dart';
+import 'package:commet/ui/organisms/add_widget_dialog/add_webxdc_dialog.dart';
 import 'package:commet/utils/mime.dart';
 import 'package:exif/exif.dart';
 import 'package:flutter/foundation.dart';
@@ -15,8 +19,13 @@ import 'package:image/image.dart' as img;
 import 'package:tiamat/tiamat.dart' as tiamat;
 
 class AttachmentProcessor extends StatefulWidget {
-  const AttachmentProcessor({required this.attachment, super.key});
+  const AttachmentProcessor({
+    required this.attachment,
+    required this.room,
+    super.key,
+  });
   final PendingFileAttachment attachment;
+  final Room room;
 
   @override
   State<AttachmentProcessor> createState() => _AttachmentProcessorState();
@@ -190,6 +199,40 @@ class _AttachmentProcessorState extends State<AttachmentProcessor> {
   }
 
   void submit() async {
+    if (widget.attachment.name?.endsWith(".xdc") == true) {
+      var activities = widget.room.getComponent<ActivitiesComponent>();
+
+      if (activities?.canInstallWebxdcApp == true) {
+        final fileBytes = await widget.attachment.data!;
+
+        if (activities != null) {
+          final info = await ActivitiesComponent.parseWebXdcFile(
+            await fileBytes,
+            widget.attachment.name!,
+          );
+
+          if (info != null) {
+            final result = await AdaptiveDialog.show<WebxdcDialogResult>(
+              context,
+              builder: (dialogContext) {
+                return AddWebxdcAppDialog(
+                  appInfo: info,
+                  appData: fileBytes,
+                  component: activities,
+                );
+              },
+              title: 'Add "${info.displayName}"?',
+            );
+
+            if (result != WebxdcDialogResult.AddAsAttachment) {
+              Navigator.pop(context, null);
+              return;
+            }
+          }
+        }
+      }
+    }
+
     // always try to get metadata when sending a video, regardless of process checkbox
     if (Mime.videoTypes.contains(widget.attachment.mimeType)) {
       setState(() {
