@@ -19,7 +19,6 @@ import 'package:commet/client/timeline_events/timeline_event_sticker.dart';
 
 import 'package:commet/debug/log.dart';
 import 'package:commet/main.dart';
-import 'package:commet/ui/organisms/add_widget_dialog/add_webxdc_dialog.dart';
 import 'package:commet/ui/organisms/add_widget_dialog/add_widget_dialog.dart';
 import 'package:commet/ui/organisms/attachment_processor/attachment_processor.dart';
 import 'package:commet/ui/navigation/adaptive_dialog.dart';
