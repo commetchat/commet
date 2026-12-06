@@ -78,6 +78,9 @@ class MatrixUserWidgetInAppWebviewRunner implements MatrixWidgetRunner {
     onExitController.add(null);
     _onClosed.add(());
   }
+
+  @override
+  StreamController<void> onCapabilitiesUpdated = StreamController.broadcast();
 }
 
 class MatrixWidgetInappwebviewRunnerWidget extends StatefulWidget {
@@ -156,4 +159,5 @@ class _MatrixWidgetInappwebviewRunnerWidgetState
     runner!.dispose();
     super.dispose();
   }
+  
 }

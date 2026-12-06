@@ -68,4 +68,7 @@ class MatrixWidgetAndroidRunner implements MatrixWidgetRunner {
     await tx.dispose();
     _onClosed.add(());
   }
+
+  @override
+  StreamController<void> onCapabilitiesUpdated = StreamController.broadcast();
 }

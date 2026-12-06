@@ -94,4 +94,7 @@ class MatrixUserWidgetSubprocessRunner implements MatrixWidgetRunner {
     process.kill();
     _onClosed.add(null);
   }
+
+  @override
+  StreamController<void> onCapabilitiesUpdated = StreamController.broadcast();
 }
