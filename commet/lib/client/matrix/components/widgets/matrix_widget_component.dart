@@ -84,9 +84,8 @@ class BuiltInMatrixWidgetInfo {
 
 abstract class MatrixWidgetRunner
     extends WidgetRunner<MatrixClient, MatrixRoom> {
-
-      StreamController<void> get onCapabilitiesUpdated;
-    }
+  StreamController<void> get onCapabilitiesUpdated;
+}
 
 class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
   @override
@@ -272,7 +271,7 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
       );
 
       url = uri.toString();
-              
+
       Log.i("Launching Widget: $url");
 
       var runnerType = type ?? defaultHostType;
@@ -387,6 +386,18 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
       "Commet Widget | ${info.name}",
     );
 
+    if (info.builtInWidget != null) {
+      var uri = Uri.parse(url);
+
+      url = Uri.encodeFull(Uri.decodeFull(Uri(
+        scheme: "http",
+        host: "localhost",
+        path: uri.path,
+        query: uri.hasQuery ? uri.query : null,
+        fragment: uri.hasFragment ? uri.fragment : null,
+      ).toString()));
+    }
+
     text = text.replaceAll("\$IFRAME_URL", url.toString());
     text = text.replaceAll("\$WIDGET_ID", info.id);
 
@@ -406,6 +417,8 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
       "url": url,
       "socket": receiveSocketPath,
       "page": text,
+      if (info.builtInWidget != null)
+        "builtIn": "assets/widgets/${info.builtInWidget?.assetName}",
     });
 
     var runner = MatrixWidgetAndroidRunner(
