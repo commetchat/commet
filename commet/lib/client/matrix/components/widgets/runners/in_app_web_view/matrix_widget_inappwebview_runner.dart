@@ -159,5 +159,4 @@ class _MatrixWidgetInappwebviewRunnerWidgetState
     runner!.dispose();
     super.dispose();
   }
-  
 }

@@ -359,8 +359,6 @@ class MatrixWidgetCapabilitiesManager
       }
     }
 
-    return event.createResponseObject(response: {}, data: {});
-
     return event.createResponseError(
       message: "Unhandled widget request ${event.action}\n${event.data}",
     );

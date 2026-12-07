@@ -3,17 +3,20 @@ import 'package:commet/client/matrix/components/widgets/matrix_widget_capabiliti
 import 'package:commet/client/matrix/components/widgets/matrix_widget_component.dart';
 import 'package:commet/client/matrix/components/widgets/matrix_widget_message_handler.dart';
 
-class MatrixCapabilityVoipLivekitDelegateDelayedLeave implements MatrixWidgetCapability {
+class MatrixCapabilityVoipLivekitDelegateDelayedLeave
+    implements MatrixWidgetCapability {
   @override
   MatrixWidgetRunner runner;
 
   MatrixCapabilityVoipLivekitDelegateDelayedLeave({required this.runner});
 
-  static const String name = "org.matrix.msc4533.rtc_livekit_delegate_delayed_leave";
+  static const String name =
+      "org.matrix.msc4533.rtc_livekit_delegate_delayed_leave";
 
   static MatrixWidgetCapabilityConstructorEntry entry = MapEntry(
     name,
-    (runner, type, key) => MatrixCapabilityVoipLivekitDelegateDelayedLeave(runner: runner),
+    (runner, type, key) =>
+        MatrixCapabilityVoipLivekitDelegateDelayedLeave(runner: runner),
   );
 
   static String getNameForType(String eventType, String? key) =>

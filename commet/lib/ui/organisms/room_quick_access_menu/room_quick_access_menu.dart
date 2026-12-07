@@ -86,7 +86,7 @@ class RoomQuickAccessMenu {
             action: (context) => EventBus.startSearch.add(null),
             icon: Icons.search,
           ),
-       if (hasWidgets && !PlatformUtils.isWeb)
+        if (hasWidgets && !PlatformUtils.isWeb)
           RoomQuickAccessMenuEntry(
             name: "Widgets",
             action: (context) => EventBus.openWidgets.add(null),

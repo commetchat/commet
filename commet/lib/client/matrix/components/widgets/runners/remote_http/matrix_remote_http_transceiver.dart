@@ -103,7 +103,10 @@ class MatrixRemoteHttpWidgetTransceiver implements WidgetTransceiver {
     );
 
     text = text.replaceAll("\$IFRAME_URL", editedUrl.toString());
-    text = text.replaceAll("\$IFRAME_PERMISSIONS", MatrixWidgetComponent.iframePermissions);
+    text = text.replaceAll(
+      "\$IFRAME_PERMISSIONS",
+      MatrixWidgetComponent.iframePermissions,
+    );
 
     text = text.replaceAll("\$AUTH_SECRET", secret.toString());
 
