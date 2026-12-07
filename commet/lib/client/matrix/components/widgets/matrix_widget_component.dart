@@ -391,18 +391,25 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
     if (info.builtInWidget != null) {
       var uri = Uri.parse(url);
 
-      url = Uri.encodeFull(Uri.decodeFull(Uri(
-        scheme: "http",
-        host: "localhost",
-        path: uri.path,
-        query: uri.hasQuery ? uri.query : null,
-        fragment: uri.hasFragment ? uri.fragment : null,
-      ).toString()));
+      url = Uri.encodeFull(
+        Uri.decodeFull(
+          Uri(
+            scheme: "http",
+            host: "localhost",
+            path: uri.path,
+            query: uri.hasQuery ? uri.query : null,
+            fragment: uri.hasFragment ? uri.fragment : null,
+          ).toString(),
+        ),
+      );
     }
 
     text = text.replaceAll("\$IFRAME_URL", url.toString());
     text = text.replaceAll("\$WIDGET_ID", info.id);
-    text = text.replaceAll("\$IFRAME_PERMISSIONS", MatrixWidgetComponent.iframePermissions);
+    text = text.replaceAll(
+      "\$IFRAME_PERMISSIONS",
+      MatrixWidgetComponent.iframePermissions,
+    );
 
     text = text.replaceAll("//\${WIDGETS_COMMON}", scriptText.toString());
 
@@ -424,6 +431,12 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
         "builtIn": "assets/widgets/${info.builtInWidget?.assetName}",
     });
 
+    bool privileged = false;
+
+    if (info.builtInWidget != null) {
+      privileged = true;
+    }
+
     var runner = MatrixWidgetAndroidRunner(
       room: room as MatrixRoom,
       widgetId: info.id,
@@ -431,6 +444,7 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
       info: info,
       socket: server,
       context: context,
+      privileged: privileged,
     );
 
     registerRunner(runner);
@@ -461,7 +475,10 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
     );
 
     text = text.replaceAll("\$IFRAME_URL", url.toString());
-    text = text.replaceAll("\$IFRAME_PERMISSIONS", MatrixWidgetComponent.iframePermissions);
+    text = text.replaceAll(
+      "\$IFRAME_PERMISSIONS",
+      MatrixWidgetComponent.iframePermissions,
+    );
     text = text.replaceAll("//\${WIDGETS_COMMON}", scriptText.toString());
 
     StreamController onExitController = StreamController();
@@ -569,10 +586,14 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
       }
     }
 
+    bool privileged = false;
+    MatrixBuiltInWidgetServer? builtInServer;
+
     if (widget.builtInWidget != null) {
       var builtInHttpServer = await spawnServerWithOpenPort();
 
-      var server = MatrixBuiltInWidgetServer(
+      privileged = true;
+      builtInServer = MatrixBuiltInWidgetServer(
         builtInHttpServer,
         widget.builtInWidget!.assetName,
       );
@@ -589,8 +610,6 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
       ).toString();
     }
 
-    Log.i("Hosted server: ${ip}");
-
     var runner = MatrixUserWidgetRemoteHttpRunner(
       room: room as MatrixRoom,
       widgetId: widget.id,
@@ -603,6 +622,8 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
       context: navigator.currentContext!,
       useInsecureHttp: useInsecureHttp,
       hostName: ip!,
+      privileged: privileged,
+      builtInServer: builtInServer,
     );
 
     registerRunner(runner);

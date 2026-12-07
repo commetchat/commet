@@ -52,6 +52,7 @@ class MatrixWidgetAndroidRunner implements MatrixWidgetRunner {
     required this.info,
     required ServerSocket socket,
     required BuildContext context,
+    bool privileged = false,
   }) {
     tx = MatrixAndroidIpcTransceiver(socket);
     messageTransport = MatrixWidgetTransport(tx);
@@ -59,6 +60,7 @@ class MatrixWidgetAndroidRunner implements MatrixWidgetRunner {
     capabilities = MatrixWidgetCapabilitiesManager(
       runner: this,
       context: context,
+      privileged: privileged,
     );
   }
 

@@ -80,6 +80,7 @@ class MatrixUserWidgetRemoteHttpRunner implements MatrixWidgetRunner {
     required this.info,
     required this.useInsecureHttp,
     required this.allowRemoteConnection,
+    bool privileged = false,
     this.builtInServer,
   }) {
     this.server = server;
@@ -101,6 +102,7 @@ class MatrixUserWidgetRemoteHttpRunner implements MatrixWidgetRunner {
     eventHandler = MatrixWidgetMessageHandler(runner: this);
     capabilities = MatrixWidgetCapabilitiesManager(
       runner: this,
+      privileged: privileged,
       context: context,
     );
 

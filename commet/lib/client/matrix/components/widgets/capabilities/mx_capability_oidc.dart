@@ -62,6 +62,12 @@ class MatrixCapabilityOIDC implements MatrixWidgetCapability {
 
     bool? result;
 
+    if (runner.capabilities is MatrixWidgetCapabilitiesManager &&
+        (runner.capabilities as MatrixWidgetCapabilitiesManager).privileged) {
+      Log.i("Widget OIDC permission was allowed, widget runner is privileged");
+      result = true;
+    }
+
     if (capabilities.contains(autoAcceptConfirmationKey)) {
       result = true;
 
