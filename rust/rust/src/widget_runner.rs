@@ -17,6 +17,7 @@ use tao::platform::windows::WindowBuilderExtWindows;
 use tao::platform::unix::WindowBuilderExtUnix;
 
 use tokio::sync::mpsc;
+use urlencoding::decode;
 use wry::WebViewBuilder;
 
 use crate::widget_runner;
@@ -89,10 +90,7 @@ pub fn run() {
 
                             match msg {
                                 IpcMessage::Widget { data } => {
-                                    widget_runner::transceiver::handle(
-                                        data,
-                                    )
-                                    .await;
+                                    widget_runner::transceiver::handle(data).await;
                                 }
                             }
                         }
@@ -154,12 +152,15 @@ pub fn run() {
         });
 
     match url {
-        Some(url) => builder = builder.with_url(url),
+        Some(url) => {
+            let decoded = decode(&url).expect("UTF-8");
+            builder = builder.with_url(decoded);
+        }
         None => (),
     }
 
     let widget_runner_script = include_str!("../../../commet/assets/data/widgets_ipc.js");
-    let common =  include_str!("../../../commet/assets/data/widgets_common.js");
+    let common = include_str!("../../../commet/assets/data/widgets_common.js");
     let ipc_function_script = include_str!("../javascript/call_ipc.js");
 
     let mut final_script = widget_runner_script.to_string();

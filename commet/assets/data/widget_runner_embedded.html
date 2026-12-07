@@ -9,11 +9,11 @@
 </head>
 
 <body style="margin: 0px; overflow: hidden;">
-    <iframe id="widget-frame" allow="$IFRAME_PERMISSIONS" style="width: 100vw; height: 100dvh; border: none; overflow: hidden;"
-        src="$IFRAME_URL"></iframe>
+    <iframe id="widget-frame" allow="$IFRAME_PERMISSIONS"
+        style="width: 100vw; height: 100dvh; border: none; overflow: hidden;" src="$IFRAME_URL"></iframe>
     <script>
 
-//${WIDGETS_COMMON}
+        //${WIDGETS_COMMON}
 
         const childWindow = document.getElementById('widget-frame').contentWindow;
 
@@ -22,7 +22,7 @@
         let targetUrl = new URL(target);
 
         const delay = ms => new Promise(res => setTimeout(res, ms));
-        
+
         console.log(targetUrl);
         console.log("Target: ", target);
 
@@ -31,7 +31,7 @@
         function sendIpc(msg) {
             __internal_commet_widget_runner_msgCount += 1;
             var key = "chat.commet.fromWidget:" + __internal_commet_widget_runner_msgCount.toString();
-        
+
             // add '_' because somewhere it was getting auto-converted to json object
             sessionStorage.setItem(key, "_" + msg);
             window.flutter_inappwebview.callHandler("widget_handler", key)
@@ -51,7 +51,7 @@
 
 
         window.onMessagePolyfill = (message) => {
-        
+
             var data = JSON.parse(message)
 
             decodeArrayBuffers(data).then((value) => {
@@ -63,4 +63,5 @@
 
     </script>
 </body>
+
 </html>
