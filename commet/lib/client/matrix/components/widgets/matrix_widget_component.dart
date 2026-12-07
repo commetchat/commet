@@ -93,6 +93,8 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
 
   MatrixWidgetComponent(this.client);
 
+  static String get iframePermissions => "fullscreen; camera; microphone";
+
   @override
   List<UserWidgetInfo> getWidgets(Room room) {
     var mx = (room as MatrixRoom).matrixRoom;
@@ -400,6 +402,7 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
 
     text = text.replaceAll("\$IFRAME_URL", url.toString());
     text = text.replaceAll("\$WIDGET_ID", info.id);
+    text = text.replaceAll("\$IFRAME_PERMISSIONS", MatrixWidgetComponent.iframePermissions);
 
     text = text.replaceAll("//\${WIDGETS_COMMON}", scriptText.toString());
 
@@ -458,7 +461,7 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
     );
 
     text = text.replaceAll("\$IFRAME_URL", url.toString());
-
+    text = text.replaceAll("\$IFRAME_PERMISSIONS", MatrixWidgetComponent.iframePermissions);
     text = text.replaceAll("//\${WIDGETS_COMMON}", scriptText.toString());
 
     StreamController onExitController = StreamController();
