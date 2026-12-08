@@ -9,8 +9,10 @@ import 'package:commet/client/matrix/components/voip_room/matrix_livekit_backend
 import 'package:commet/client/matrix/components/widgets/matrix_widget_component.dart';
 import 'package:commet/client/matrix/matrix_client.dart';
 import 'package:commet/client/matrix/matrix_room.dart';
+import 'package:commet/config/build_config.dart';
 import 'package:commet/main.dart';
 import 'package:matrix/matrix.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class MatrixVoipRoomComponent
     implements
@@ -82,6 +84,14 @@ class MatrixVoipRoomComponent
   @override
   Future<VoipSession?> joinCall() async {
     if (preferences.useBuiltinElementCall.value) {
+      if (BuildConfig.ANDROID) {
+        if (await Permission.microphone.request().isGranted == false) {
+          return null;
+        }
+
+        await Permission.camera.request();
+      }
+
       var comp = room.client.getComponent<WidgetComponent>();
       var widgets = comp!.getWidgets(room);
 

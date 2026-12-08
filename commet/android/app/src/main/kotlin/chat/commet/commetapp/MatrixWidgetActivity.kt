@@ -11,6 +11,8 @@ import android.util.Log
 import android.view.View
 import android.view.View.OVER_SCROLL_NEVER
 import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -83,7 +85,22 @@ class ExtractedZip private constructor(
     }
 }
 
+class WidgetWebChromeClient : WebChromeClient {
+    var privileged: Boolean = false;
+    constructor(privileged: Boolean) {
+        this.privileged = privileged;
+    }
 
+    override fun onPermissionRequest(request: PermissionRequest?) {
+        Log.i(TAG, "WebChrome requesting permissions: " + request?.resources.toString())
+
+        if(this.privileged) {
+            request?.grant(request.resources);
+        } else {
+            request?.deny();
+        }
+    }
+}
 class WidgetWebViewClient : WebViewClient {
 
     var builtInZipAssets: ExtractedZip? = null
@@ -251,6 +268,8 @@ class MatrixWidgetActivity : AppCompatActivity() {
             Log.i(TAG, "got asset input stream: " + asset.toString())
 
             builtInZip = ExtractedZip.read(asset);
+
+            webView.webChromeClient = WidgetWebChromeClient(true);
         }
 
         webView.webViewClient = WidgetWebViewClient(view, webView, density, builtInZip);
