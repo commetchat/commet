@@ -40,7 +40,7 @@ class RoomQuickAccessMenu {
     // Dont show widgets in Voip room. If the widget uses MatrixRTC,
     // it seems to interfere with the ongoing call...
     final bool hasWidgets =
-        //isVoipRoom == false &&
+        isVoipRoom == false &&
         room.client.getComponent<WidgetComponent>() != null;
 
     actions = [
