@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:commet/client/components/widgets/widget_component.dart';
+import 'package:commet/client/matrix/components/widgets/matrix_widget_component.dart';
 import 'package:commet/debug/log.dart';
 import 'package:flutter/services.dart';
 
@@ -102,6 +103,10 @@ class MatrixRemoteHttpWidgetTransceiver implements WidgetTransceiver {
     );
 
     text = text.replaceAll("\$IFRAME_URL", editedUrl.toString());
+    text = text.replaceAll(
+      "\$IFRAME_PERMISSIONS",
+      MatrixWidgetComponent.iframePermissions,
+    );
 
     text = text.replaceAll("\$AUTH_SECRET", secret.toString());
 

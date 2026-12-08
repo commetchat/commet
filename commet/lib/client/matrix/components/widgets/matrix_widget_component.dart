@@ -6,6 +6,7 @@ import 'package:commet/client/client.dart';
 import 'package:commet/client/components/widgets/widget_component.dart';
 import 'package:commet/client/matrix/components/widgets/runners/android_activity/matrix_widget_android_runner.dart';
 import 'package:commet/client/matrix/components/widgets/runners/in_app_web_view/matrix_widget_inappwebview_runner.dart';
+import 'package:commet/client/matrix/components/widgets/runners/remote_http/matrix_built_in_widget_server.dart';
 import 'package:commet/client/matrix/components/widgets/runners/subprocess/matrix_widget_desktop_runner.dart';
 import 'package:commet/client/matrix/components/widgets/runners/remote_http/self_signed_https_server.dart';
 import 'package:commet/client/matrix/components/widgets/runners/remote_http/matrix_widget_remote_http_runner.dart';
@@ -32,7 +33,7 @@ import 'package:uuid/uuid.dart';
 class MatrixUserWidgetInfo implements UserWidgetInfo {
   late String _name;
 
-  StrippedStateEvent event;
+  StrippedStateEvent? event;
 
   String roomId;
 
@@ -46,7 +47,8 @@ class MatrixUserWidgetInfo implements UserWidgetInfo {
     required this.type,
     required this.icon,
     required this.roomId,
-    required this.event,
+    this.event,
+    this.builtInWidget,
   }) {
     _name = name;
   }
@@ -66,14 +68,24 @@ class MatrixUserWidgetInfo implements UserWidgetInfo {
   ImageOrIcon icon;
 
   @override
-  String get namespace => "${roomId}_${id}_${event.senderId}_${url}";
+  String get namespace => "${roomId}_${id}_${event?.senderId}_${url}";
 
   @override
-  String get senderId => event.senderId;
+  String get senderId => event?.senderId ?? "builtin";
+
+  BuiltInMatrixWidgetInfo? builtInWidget;
+}
+
+class BuiltInMatrixWidgetInfo {
+  String assetName;
+
+  BuiltInMatrixWidgetInfo(this.assetName);
 }
 
 abstract class MatrixWidgetRunner
-    extends WidgetRunner<MatrixClient, MatrixRoom> {}
+    extends WidgetRunner<MatrixClient, MatrixRoom> {
+  StreamController<void> get onCapabilitiesUpdated;
+}
 
 class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
   @override
@@ -81,60 +93,77 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
 
   MatrixWidgetComponent(this.client);
 
+  static String get iframePermissions => "fullscreen; camera; microphone";
+
   @override
   List<UserWidgetInfo> getWidgets(Room room) {
     var mx = (room as MatrixRoom).matrixRoom;
     var states = mx.states["im.vector.modular.widgets"];
-    if (states == null) return List.empty();
 
     var result = List<MatrixUserWidgetInfo>.empty(growable: true);
+    if (states != null) {
+      for (var s in states.entries) {
+        String? id = s.value.content.tryGet("id") ?? s.key;
+        String? url = s.value.content.tryGet("url");
+        String? type = s.value.content.tryGet("type");
+        String? name = s.value.content.tryGet("name");
+        String? avatarUrl = s.value.content.tryGet("avatar_url");
 
-    for (var s in states.entries) {
-      String? id = s.value.content.tryGet("id") ?? s.key;
-      String? url = s.value.content.tryGet("url");
-      String? type = s.value.content.tryGet("type");
-      String? name = s.value.content.tryGet("name");
-      String? avatarUrl = s.value.content.tryGet("avatar_url");
+        if (url == null || type == null || name == null) continue;
 
-      if (url == null || type == null || name == null) continue;
+        var icon = ImageOrIcon(icon: Icons.widgets);
 
-      var icon = ImageOrIcon(icon: Icons.widgets);
-
-      if (avatarUrl != null) {
-        var uri = Uri.tryParse(avatarUrl);
-        if (uri?.scheme == "mxc") {
-          icon.image = MatrixMxcImage(uri!, client.matrixClient);
+        if (avatarUrl != null) {
+          var uri = Uri.tryParse(avatarUrl);
+          if (uri?.scheme == "mxc") {
+            icon.image = MatrixMxcImage(uri!, client.matrixClient);
+          }
         }
+
+        // https://github.com/element-hq/element-web/blob/cd8a1012c82be10178fb134ef8a791eef217b4c9/apps/web/src/components/views/avatars/WidgetAvatar.tsx#L26
+        if (type.contains("jitsi")) {
+          icon.icon = Icons.video_call;
+        } else if (type.contains("meeting") || type.contains("calendar")) {
+          icon.icon = Icons.calendar_month;
+        } else if (type.contains("doc") ||
+            type.contains("pad") ||
+            type.contains("calc")) {
+          icon.icon = Icons.edit_document;
+        } else if (type.contains("clock")) {
+          icon.icon = Icons.timer;
+        }
+
+        url = Uri.encodeFull(url);
+
+        result.add(
+          MatrixUserWidgetInfo(
+            id: id,
+            name: name,
+            stateKey: s.key,
+            url: url,
+            type: type,
+            roomId: room.identifier,
+            event: s.value,
+            icon: icon,
+          ),
+        );
       }
-
-      // https://github.com/element-hq/element-web/blob/cd8a1012c82be10178fb134ef8a791eef217b4c9/apps/web/src/components/views/avatars/WidgetAvatar.tsx#L26
-      if (type.contains("jitsi")) {
-        icon.icon = Icons.video_call;
-      } else if (type.contains("meeting") || type.contains("calendar")) {
-        icon.icon = Icons.calendar_month;
-      } else if (type.contains("doc") ||
-          type.contains("pad") ||
-          type.contains("calc")) {
-        icon.icon = Icons.edit_document;
-      } else if (type.contains("clock")) {
-        icon.icon = Icons.timer;
-      }
-
-      url = Uri.encodeFull(url);
-
-      result.add(
-        MatrixUserWidgetInfo(
-          id: id,
-          name: name,
-          stateKey: s.key,
-          url: url,
-          type: type,
-          roomId: room.identifier,
-          event: s.value,
-          icon: icon,
-        ),
-      );
     }
+
+    result.add(
+      MatrixUserWidgetInfo(
+        id: "commet-builtin-elementcall",
+        name: "Element Call (Built-in)",
+        stateKey: "",
+        url: "widget://builtin/widget?widgetId=\$matrix_widget_id#?roomId=\$matrix_room_id&userId=\$matrix_user_id&deviceId=\$org.matrix.msc3819.matrix_device_id&baseUrl=\$org.matrix.msc4039.matrix_base_url&lang=en&fontScale=1&theme=\$org.matrix.msc2873.client_theme&intent=join_existing&returnToLobby=true&skipLobby=false",
+        type: "io.element.call",
+        icon: ImageOrIcon(icon: Icons.widgets),
+        roomId: room.identifier,
+        builtInWidget: BuiltInMatrixWidgetInfo(
+          "element-call-embedded-0.29.0.zip",
+        ),
+      ),
+    );
 
     return result;
   }
@@ -214,6 +243,7 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
         "\$matrix_user_id": room.client.self!.identifier,
         "\$matrix_room_id": room.identifier,
         "\$matrix_display_name": room.client.self!.displayName,
+        "\$matrix_widget_id": info.id,
         "\$org.matrix.msc3819.matrix_device_id":
             (room.client as MatrixClient).matrixClient.deviceID!,
         "\$org.matrix.msc4039.matrix_base_url": (room.client as MatrixClient)
@@ -228,7 +258,7 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
       Log.i("Replacements: ${jsonEncode(replacements)}");
 
       for (var pair in replacements.entries) {
-        url = url.replaceAll(pair.key, pair.value);
+        url = url.replaceAll(pair.key, Uri.encodeComponent(pair.value));
       }
 
       var uri = Uri.parse(url);
@@ -239,11 +269,7 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
         port: uri.port,
         path: uri.path,
         fragment: uri.fragment.isEmpty ? null : uri.fragment,
-        queryParameters: {
-          ...uri.queryParameters,
-          "parentUrl": "commet://widget",
-          "widgetId": info.id,
-        },
+        query: uri.query,
       );
 
       url = uri.toString();
@@ -362,8 +388,28 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
       "Commet Widget | ${info.name}",
     );
 
+    if (info.builtInWidget != null) {
+      var uri = Uri.parse(url);
+
+      url = Uri.encodeFull(
+        Uri.decodeFull(
+          Uri(
+            scheme: "http",
+            host: "localhost",
+            path: uri.path,
+            query: uri.hasQuery ? uri.query : null,
+            fragment: uri.hasFragment ? uri.fragment : null,
+          ).toString(),
+        ),
+      );
+    }
+
     text = text.replaceAll("\$IFRAME_URL", url.toString());
     text = text.replaceAll("\$WIDGET_ID", info.id);
+    text = text.replaceAll(
+      "\$IFRAME_PERMISSIONS",
+      MatrixWidgetComponent.iframePermissions,
+    );
 
     text = text.replaceAll("//\${WIDGETS_COMMON}", scriptText.toString());
 
@@ -381,7 +427,15 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
       "url": url,
       "socket": receiveSocketPath,
       "page": text,
+      if (info.builtInWidget != null)
+        "builtIn": "assets/widgets/${info.builtInWidget?.assetName}",
     });
+
+    bool privileged = false;
+
+    if (info.builtInWidget != null) {
+      privileged = true;
+    }
 
     var runner = MatrixWidgetAndroidRunner(
       room: room as MatrixRoom,
@@ -390,6 +444,7 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
       info: info,
       socket: server,
       context: context,
+      privileged: privileged,
     );
 
     registerRunner(runner);
@@ -414,13 +469,42 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
         .asUint8List();
     var scriptText = Utf8Decoder().convert(scriptBytes);
 
+    bool privileged = false;
+    MatrixBuiltInWidgetServer? builtInServer;
+
+    if (widget.builtInWidget != null) {
+      var builtInHttpServer = await spawnServerWithOpenPort();
+
+      privileged = true;
+      builtInServer = MatrixBuiltInWidgetServer(
+        builtInHttpServer,
+        widget.builtInWidget!.assetName,
+      );
+
+      var currentUrl = Uri.parse(url);
+
+      var uri = Uri(
+        scheme: "http",
+        host: "localhost",
+        port: builtInHttpServer.port,
+        path: currentUrl.path,
+        query: currentUrl.query,
+        fragment: currentUrl.hasFragment ? currentUrl.fragment : null,
+      );
+
+      url = uri.toString();
+    }
+
     text = text.replaceAll(
       "\$RUNNER_PAGE_TITLE",
       "Commet Widget | ${info.name}",
     );
 
     text = text.replaceAll("\$IFRAME_URL", url.toString());
-
+    text = text.replaceAll(
+      "\$IFRAME_PERMISSIONS",
+      MatrixWidgetComponent.iframePermissions,
+    );
     text = text.replaceAll("//\${WIDGETS_COMMON}", scriptText.toString());
 
     StreamController onExitController = StreamController();
@@ -457,6 +541,8 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
       room: room as MatrixRoom,
       server: server,
       component: this,
+      builtInWidgetServer: builtInServer,
+      privileged: privileged,
     );
 
     var window = OverlayWindow(
@@ -474,6 +560,40 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
     MatrixUserWidgetInfo widget,
   ) async {
     var exe = Platform.resolvedExecutable;
+
+    bool privileged = false;
+    MatrixBuiltInWidgetServer? builtInServer;
+
+    if (widget.builtInWidget != null) {
+      var builtInHttpServer = await spawnServerWithOpenPort();
+
+      privileged = true;
+      builtInServer = MatrixBuiltInWidgetServer(
+        builtInHttpServer,
+        widget.builtInWidget!.assetName,
+      );
+
+      var currentUrl = Uri.parse(url);
+
+      var uri = Uri(
+        scheme: "http",
+        host: "localhost",
+        port: builtInHttpServer.port,
+        path: currentUrl.path,
+        query: currentUrl.query,
+        fragment: currentUrl.hasFragment ? currentUrl.fragment : null,
+      );
+
+      uri = uri.replace(
+        queryParameters: {
+          ...uri.queryParameters,
+          "parentUrl": "http://localhost:${builtInServer.server.port}",
+        },
+      );
+
+      url = uri.toString();
+    }
+
     var process = await Process.start(exe, [
       '--widget_runner',
       '--title="commet | Widget Runner"',
@@ -487,6 +607,8 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
       widgetId: widget.id,
       info: widget,
       client: room.client as MatrixClient,
+      privileged: privileged,
+      builtInServer: builtInServer,
     );
 
     registerRunner(runner);
@@ -528,7 +650,29 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
       }
     }
 
-    Log.i("Hosted server: ${ip}");
+    bool privileged = false;
+    MatrixBuiltInWidgetServer? builtInServer;
+
+    if (widget.builtInWidget != null) {
+      var builtInHttpServer = await spawnServerWithOpenPort();
+
+      privileged = true;
+      builtInServer = MatrixBuiltInWidgetServer(
+        builtInHttpServer,
+        widget.builtInWidget!.assetName,
+      );
+
+      var currentUrl = Uri.parse(url);
+
+      url = Uri(
+        scheme: "http",
+        host: "localhost",
+        port: builtInHttpServer.port,
+        path: currentUrl.path,
+        query: currentUrl.query,
+        fragment: currentUrl.hasFragment ? currentUrl.fragment : null,
+      ).toString();
+    }
 
     var runner = MatrixUserWidgetRemoteHttpRunner(
       room: room as MatrixRoom,
@@ -542,6 +686,8 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
       context: navigator.currentContext!,
       useInsecureHttp: useInsecureHttp,
       hostName: ip!,
+      privileged: privileged,
+      builtInServer: builtInServer,
     );
 
     registerRunner(runner);

@@ -210,9 +210,12 @@ class _VoipRoomViewState extends State<VoipRoomView> {
       if (session != null) {
         setState(() {
           currentSession = session;
-          joining = false;
         });
       }
+
+      setState(() {
+        joining = false;
+      });
     } catch (e, s) {
       Log.onError(e, s);
 

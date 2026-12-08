@@ -1,12 +1,18 @@
 import 'dart:async';
 
+import 'package:collection/collection.dart';
 import 'package:commet/client/components/voip/voip_session.dart';
 import 'package:commet/client/components/voip_room/voip_room_component.dart';
+import 'package:commet/client/components/widgets/widget_component.dart';
 import 'package:commet/client/matrix/components/matrix_sync_listener.dart';
 import 'package:commet/client/matrix/components/voip_room/matrix_livekit_backend.dart';
+import 'package:commet/client/matrix/components/widgets/matrix_widget_component.dart';
 import 'package:commet/client/matrix/matrix_client.dart';
 import 'package:commet/client/matrix/matrix_room.dart';
+import 'package:commet/config/build_config.dart';
+import 'package:commet/main.dart';
 import 'package:matrix/matrix.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class MatrixVoipRoomComponent
     implements
@@ -77,6 +83,32 @@ class MatrixVoipRoomComponent
 
   @override
   Future<VoipSession?> joinCall() async {
+    if (preferences.useBuiltinElementCall.value) {
+      if (BuildConfig.ANDROID) {
+        if (await Permission.microphone.request().isGranted == false) {
+          return null;
+        }
+
+        await Permission.camera.request();
+      }
+
+      var comp = room.client.getComponent<WidgetComponent>();
+      var widgets = comp!.getWidgets(room);
+
+      var elementCallWidget = widgets.firstWhereOrNull(
+        (i) =>
+            (i is MatrixUserWidgetInfo) &&
+            i.builtInWidget != null &&
+            i.type == "io.element.call",
+      );
+
+      if (elementCallWidget != null) {
+        comp.openWidget(elementCallWidget, room, navigator.currentContext!);
+      }
+
+      return null;
+    }
+
     currentSession = await backend.join();
     currentSession?.onStateChanged.listen(onStateChanged);
     return currentSession;

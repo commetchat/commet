@@ -26,7 +26,10 @@ class MatrixCapabilityReceiveStateEvent implements MatrixWidgetCapability {
 
     Log.i("Created Receive State Event Capability");
 
-    updateState();
+    runner.onCapabilitiesUpdated.stream.listen((event) async {
+      await Future.delayed(Duration(milliseconds: 200));
+      updateState();
+    });
   }
 
   static String name = "org.matrix.msc2762.receive.state_event";
@@ -158,6 +161,44 @@ class MatrixCapabilityReceiveStateEvent implements MatrixWidgetCapability {
   }
 
   void updateState() {
+    // Log.i("Sending initial state: $eventType");
+    // var events = eventKey == null
+    //     ? runner.room!.matrixRoom.states[eventType]?.entries
+    //           .map((i) => i.value)
+    //           .toList()
+    //     : [runner.room!.matrixRoom.states[eventType]?[eventKey]];
+
+    // if (events == null || events.nonNulls.isEmpty == true) {
+    //   runner.messageTransport.send(
+    //     runner.eventHandler.generateToWidgetEvent(
+    //       action: "update_state",
+    //       data: {"state": []},
+    //     ),
+    //   );
+
+    //   return;
+    // }
+
+    List<Map<dynamic, dynamic>> allAvailableStates = List.empty(growable: true);
+
+    var capabilities = runner.capabilities as MatrixWidgetCapabilitiesManager;
+    for (var capability in capabilities.grantedCapabilities.values) {
+      if (capability is MatrixCapabilityReceiveStateEvent) {
+        allAvailableStates.addAll(capability.gatherAvailableStateEvents());
+      }
+    }
+
+    if (allAvailableStates.isNotEmpty) {
+      runner.messageTransport.send(
+        runner.eventHandler.generateToWidgetEvent(
+          action: "update_state",
+          data: {"state": allAvailableStates},
+        ),
+      );
+    }
+  }
+
+  List<Map<dynamic, dynamic>> gatherAvailableStateEvents() {
     Log.i("Sending initial state: $eventType");
     var events = eventKey == null
         ? runner.room!.matrixRoom.states[eventType]?.entries
@@ -165,22 +206,8 @@ class MatrixCapabilityReceiveStateEvent implements MatrixWidgetCapability {
               .toList()
         : [runner.room!.matrixRoom.states[eventType]?[eventKey]];
 
-    if (events == null || events.nonNulls.isEmpty == true) {
-      runner.messageTransport.send(
-        runner.eventHandler.generateToWidgetEvent(
-          action: "update_state",
-          data: {"state": []},
-        ),
-      );
+    if (events == null) return List.empty();
 
-      return;
-    }
-
-    runner.messageTransport.send(
-      runner.eventHandler.generateToWidgetEvent(
-        action: "update_state",
-        data: {"state": convertEvents(events.nonNulls)},
-      ),
-    );
+    return convertEvents(events.nonNulls);
   }
 }

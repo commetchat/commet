@@ -461,6 +461,11 @@ class Preferences {
     defaultValue: false,
   );
 
+  BoolPreference useBuiltinElementCall = BoolPreference(
+    "use_builtin_element_call",
+    defaultValue: false,
+  );
+
   BoolPreference useVoipOverlay = BoolPreference(
     "use_voip_overlay",
     defaultValue: true,
