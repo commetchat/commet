@@ -469,6 +469,32 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
         .asUint8List();
     var scriptText = Utf8Decoder().convert(scriptBytes);
 
+    bool privileged = false;
+    MatrixBuiltInWidgetServer? builtInServer;
+
+    if (widget.builtInWidget != null) {
+      var builtInHttpServer = await spawnServerWithOpenPort();
+
+      privileged = true;
+      builtInServer = MatrixBuiltInWidgetServer(
+        builtInHttpServer,
+        widget.builtInWidget!.assetName,
+      );
+
+      var currentUrl = Uri.parse(url);
+
+      var uri = Uri(
+        scheme: "http",
+        host: "localhost",
+        port: builtInHttpServer.port,
+        path: currentUrl.path,
+        query: currentUrl.query,
+        fragment: currentUrl.hasFragment ? currentUrl.fragment : null,
+      );
+
+      url = uri.toString();
+    }
+
     text = text.replaceAll(
       "\$RUNNER_PAGE_TITLE",
       "Commet Widget | ${info.name}",
@@ -515,6 +541,8 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
       room: room as MatrixRoom,
       server: server,
       component: this,
+      builtInWidgetServer: builtInServer,
+      privileged: privileged,
     );
 
     var window = OverlayWindow(
@@ -532,6 +560,40 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
     MatrixUserWidgetInfo widget,
   ) async {
     var exe = Platform.resolvedExecutable;
+
+    bool privileged = false;
+    MatrixBuiltInWidgetServer? builtInServer;
+
+    if (widget.builtInWidget != null) {
+      var builtInHttpServer = await spawnServerWithOpenPort();
+
+      privileged = true;
+      builtInServer = MatrixBuiltInWidgetServer(
+        builtInHttpServer,
+        widget.builtInWidget!.assetName,
+      );
+
+      var currentUrl = Uri.parse(url);
+
+      var uri = Uri(
+        scheme: "http",
+        host: "localhost",
+        port: builtInHttpServer.port,
+        path: currentUrl.path,
+        query: currentUrl.query,
+        fragment: currentUrl.hasFragment ? currentUrl.fragment : null,
+      );
+
+      uri = uri.replace(
+        queryParameters: {
+          ...uri.queryParameters,
+          "parentUrl": "http://localhost:${builtInServer.server.port}",
+        },
+      );
+
+      url = uri.toString();
+    }
+
     var process = await Process.start(exe, [
       '--widget_runner',
       '--title="commet | Widget Runner"',
@@ -545,6 +607,8 @@ class MatrixWidgetComponent implements WidgetComponent<MatrixClient> {
       widgetId: widget.id,
       info: widget,
       client: room.client as MatrixClient,
+      privileged: privileged,
+      builtInServer: builtInServer,
     );
 
     registerRunner(runner);

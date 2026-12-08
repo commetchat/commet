@@ -7,6 +7,7 @@ import 'package:commet/client/matrix/components/widgets/matrix_widget_capabiliti
 import 'package:commet/client/matrix/components/widgets/matrix_widget_component.dart';
 import 'package:commet/client/matrix/components/widgets/matrix_widget_message_handler.dart';
 import 'package:commet/client/matrix/components/widgets/matrix_widget_transport.dart';
+import 'package:commet/client/matrix/components/widgets/runners/remote_http/matrix_built_in_widget_server.dart';
 import 'package:commet/client/matrix/matrix_client.dart';
 import 'package:commet/client/matrix/matrix_room.dart';
 import 'package:commet/debug/log.dart';
@@ -48,6 +49,8 @@ class MatrixUserWidgetInAppWebviewRunner implements MatrixWidgetRunner {
   @override
   Stream<void> get onClosed => _onClosed.stream;
 
+  final MatrixBuiltInWidgetServer? builtInWidgetServer;
+
   MatrixUserWidgetInAppWebviewRunner({
     required InAppWebViewController webViewController,
     required this.room,
@@ -56,6 +59,8 @@ class MatrixUserWidgetInAppWebviewRunner implements MatrixWidgetRunner {
     required this.onExitController,
     required BuildContext context,
     required this.client,
+    this.builtInWidgetServer,
+    bool privileged = false,
   }) {
     var tx = MatrixInAppWebViewWidgetTransceiver(webViewController);
 
@@ -66,6 +71,7 @@ class MatrixUserWidgetInAppWebviewRunner implements MatrixWidgetRunner {
     capabilities = MatrixWidgetCapabilitiesManager(
       runner: this,
       context: context,
+      privileged: privileged,
     );
   }
 
@@ -91,7 +97,9 @@ class MatrixWidgetInappwebviewRunnerWidget extends StatefulWidget {
     required this.component,
     required this.info,
     required this.onExitController,
+    this.builtInWidgetServer,
     this.server,
+    this.privileged = false,
     super.key,
   });
   final String initialPageData;
@@ -101,6 +109,8 @@ class MatrixWidgetInappwebviewRunnerWidget extends StatefulWidget {
   final UserWidgetInfo info;
   final StreamController onExitController;
   final HttpServer? server;
+  final MatrixBuiltInWidgetServer? builtInWidgetServer;
+  final bool privileged;
 
   @override
   State<MatrixWidgetInappwebviewRunnerWidget> createState() =>
@@ -145,6 +155,8 @@ class _MatrixWidgetInappwebviewRunnerWidgetState
             widgetId: widget.widgetId,
             onExitController: widget.onExitController,
             client: widget.room.client as MatrixClient,
+            builtInWidgetServer: widget.builtInWidgetServer,
+            privileged: widget.privileged,
           );
 
           widget.component!.registerRunner(runner!);
