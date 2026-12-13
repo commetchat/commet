@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:tiamat/config/style/theme_extensions.dart';
 
 class Foundation extends StatelessWidget {
-  const Foundation({required this.child, super.key});
+  const Foundation({required this.child, super.key, this.offset = const AlignmentGeometry.xy(0, 0)});
 
+  final AlignmentGeometry offset;
   final Widget child;
 
   @override
@@ -11,7 +12,7 @@ class Foundation extends StatelessWidget {
     var data = Theme.of(context).extension<FoundationSettings>();
 
     var texture = data?.getTexture();
-
+    var alignment = data?.settings.alignment ?? AlignmentGeometry.center;
     return Container(
       color: data?.settings.color,
       child: Stack(
@@ -20,8 +21,8 @@ class Foundation extends StatelessWidget {
           if (texture != null)
             Image(
               image: texture.image,
-              fit: BoxFit.cover,
-              //fit: data.imageFit,
+              fit: data?.settings.fit ?? BoxFit.cover,
+              alignment: alignment.add(offset),
             ),
           Padding(
             padding: data?.settings.padding ?? EdgeInsets.zero,

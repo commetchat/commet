@@ -168,8 +168,13 @@ class MainPageViewDesktop extends StatelessWidget {
           Expanded(
             child: Tile(
               caulkPadLeft: true,
-              caulkPadTop: false,
-              caulkPadBottom: false,
+              caulkPadTop: true,
+              caulkPadBottom: true,
+              caulkBorderLeft: true,
+              caulkBorderTop: true,
+              caulkBorderBottom: true,
+              caulkClipBottomLeft: true,
+              caulkClipTopLeft: true,
               child: ScaledSafeArea(
                 child: HomeScreen(
                   clientManager: state.clientManager,

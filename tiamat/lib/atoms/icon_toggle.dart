@@ -74,7 +74,7 @@ class _IconToggleState extends State<IconToggle> {
         size: widget.size,
         iconColor: widget.state
             ? m.Theme.of(context).colorScheme.primary
-            : m.Theme.of(context).colorScheme.onPrimary,
+            : m.Theme.of(context).colorScheme.surfaceContainerLowest,
         onPressed: () => widget.onPressed?.call(!widget.state),
         backgroundColor: widget.backgroundColor);
   }

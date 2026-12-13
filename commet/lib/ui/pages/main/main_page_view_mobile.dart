@@ -162,7 +162,7 @@ class _MainPageViewMobileState extends State<MainPageViewMobile> {
   Widget? rightPanel(BuildContext context) {
     if (widget.state.currentRoom != null) {
       return Tile(
-        caulkPadLeft: true,
+        caulkPadLeft: false,
         caulkClipTopLeft: true,
         caulkClipBottomLeft: true,
         child: Column(
@@ -241,7 +241,6 @@ class _MainPageViewMobileState extends State<MainPageViewMobile> {
                     child: Tile.surfaceContainer(
                       caulkClipTopLeft: true,
                       caulkClipBottomLeft: true,
-                      caulkPadRight: true,
                       caulkClipTopRight: true,
                       caulkClipBottomRight: true,
                       child: SingleRoomsList(
@@ -261,7 +260,6 @@ class _MainPageViewMobileState extends State<MainPageViewMobile> {
             caulkPadTop: true,
             caulkClipTopRight: true,
             caulkBorderTop: true,
-            caulkPadRight: MediaQuery.of(context).mobile,
             child: ScaledSafeArea(
               bottom: true,
               top: false,
@@ -400,7 +398,6 @@ class _MainPageViewMobileState extends State<MainPageViewMobile> {
       child: Tile.surfaceContainer(
         caulkClipTopLeft: true,
         caulkClipBottomLeft: true,
-        caulkPadRight: true,
         caulkClipTopRight: true,
         caulkClipBottomRight: true,
         child: Padding(
@@ -432,7 +429,6 @@ class _MainPageViewMobileState extends State<MainPageViewMobile> {
       child: Tile.surfaceContainer(
         caulkClipTopLeft: true,
         caulkClipBottomLeft: true,
-        caulkPadRight: true,
         caulkClipTopRight: true,
         caulkClipBottomRight: true,
         child: Column(

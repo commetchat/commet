@@ -332,12 +332,14 @@ class Tile extends StatelessWidget {
 
     var types = ["tile", type];
 
+
     var textures = Theme.of(context).extension<PanelTextures>();
     var borders = Theme.of(context).extension<CustomThemeBorders>();
     var glass = Theme.of(context).extension<GlassSettings>();
 
     NinePatchTexture? texture;
     CustomBorders? borderTheme;
+    print(types);
 
     for (var t in types) {
       var border = borders?.getBorder(t);
