@@ -8,11 +8,14 @@ class SteamdeckSubplatform implements Subplatform {
   @override
   Future<void> init() async {
     Log.i(
-        "Initializing steamdeck subplatform: ${_isSteamDeck} is gamemode: ${_isGameMode}");
+      "Initializing steamdeck subplatform: ${_isSteamDeck} is gamemode: ${_isGameMode}",
+    );
 
-    if (_isGameMode) {
-      await windowManager.setFullScreen(true);
-      ensureFullscreen();
+    if (!_isSteamFrame) {
+      if (_isGameMode) {
+        await windowManager.setFullScreen(true);
+        ensureFullscreen();
+      }
     }
   }
 
@@ -30,9 +33,15 @@ class SteamdeckSubplatform implements Subplatform {
   }
 
   @override
-  String get name => _isGameMode ? "steamdeck_gamemode" : "steamdeck_desktop";
+  String get name => _isSteamFrame
+      ? "steamframe"
+      : _isGameMode
+      ? "steamdeck_gamemode"
+      : "steamdeck_desktop";
 
   static bool _isSteamDeck = false;
+
+  static bool _isSteamFrame = false;
 
   static bool _isGameMode = false;
 
@@ -45,14 +54,17 @@ class SteamdeckSubplatform implements Subplatform {
 
     var steamProceses = processes.where((i) => i.command.endsWith("/steam"));
 
+    _isSteamFrame = steamProceses.any((i) => i.args.contains("-deckard"));
+
     _isSteamDeck = steamProceses.any((i) => i.args.contains("-steamdeck"));
 
     _isGameMode =
         _isSteamDeck && steamProceses.any((i) => i.args.contains("-gamepadui"));
 
     Log.i(
-        "Is running on steamdeck: ${_isSteamDeck} is gamemode: ${_isGameMode}");
+      "Is running on steamdeck: ${_isSteamDeck} is gamemode: ${_isGameMode}",
+    );
 
-    return _isSteamDeck;
+    return _isSteamDeck || _isSteamFrame;
   }
 }
