@@ -11,6 +11,7 @@ env:
   COMMET_PROD: 1
 
 jobs:
+  release-windows:
     runs-on: windows-2022
     steps:
       - name: Checkout
@@ -26,6 +27,7 @@ jobs:
         with:
           flutter-version: '3.47.9'
           channel: 'stable'
+
 
       - name: Configure Flutter
         run: flutter config --enable-windows-desktop
