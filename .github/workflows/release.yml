@@ -11,7 +11,6 @@ env:
   COMMET_PROD: 1
 
 jobs:
-  release-windows:
     runs-on: windows-2022
     steps:
       - name: Checkout
@@ -19,8 +18,11 @@ jobs:
         with:
           submodules: 'true'
         
+      - name: unzip for flutter-action
+        run: choco install unzip -y --no-progress
+
       - name: Setup Flutter
-        uses: subosito/flutter-action@v2.8.0
+        uses: subosito/flutter-action@v2.23.0
         with:
           flutter-version: '3.47.9'
           channel: 'stable'
