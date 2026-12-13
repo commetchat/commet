@@ -139,7 +139,7 @@ class _MainPageViewMobileState extends State<MainPageViewMobile> {
                 if (side != RevealSide.main) {
                   FocusManager.instance.primaryFocus?.unfocus();
                 }
-        
+
                 setState(() {
                   shouldMainIgnoreInput = side != RevealSide.main;
                 });

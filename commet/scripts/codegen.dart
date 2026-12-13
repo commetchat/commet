@@ -3,8 +3,19 @@
 import 'dart:convert';
 import 'dart:io';
 
-Future<int> run(String command, List<String> args) async {
-  var process = await Process.start(command, args, runInShell: true);
+import 'package:path/path.dart';
+
+Future<int> run(
+  String command,
+  List<String> args, {
+  String? workingDirectory,
+}) async {
+  var process = await Process.start(
+    command,
+    args,
+    runInShell: true,
+    workingDirectory: workingDirectory,
+  );
 
   process.stdout.transform(utf8.decoder).listen((i) => print(i));
   process.stderr.transform(utf8.decoder).listen((i) => print(i));
@@ -96,6 +107,19 @@ Future<int> buildRunner() async {
   ]);
 }
 
+Future<int> buildRunnerTiamat() async {
+  var dir = Directory.current.parent;
+  var path = join(dir.path, "tiamat");
+
+  return await run("flutter", [
+    "pub",
+    "run",
+    "build_runner",
+    "build",
+    "--delete-conflicting-outputs",
+  ], workingDirectory: path);
+}
+
 void main() async {
   try {
     print("---- Getting Dependencies ----");
@@ -124,6 +148,11 @@ void main() async {
     print("---- Finished Generating File Lists! ----");
 
     print("---- Running Build Runner ----");
+
+    result = await buildRunnerTiamat();
+    if (result != 0) {
+      exit(result);
+    }
 
     result = await buildRunner();
     if (result != 0) {

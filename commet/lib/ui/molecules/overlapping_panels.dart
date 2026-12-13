@@ -66,7 +66,6 @@ class OverlappingPanelsState extends State<OverlappingPanels>
   RevealSide currentSide = RevealSide.main;
 
   double _calculateGoal(double width, int multiplier) {
-
     return (multiplier * width) + (-multiplier * widget.restWidth);
   }
 
