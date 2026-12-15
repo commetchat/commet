@@ -58,6 +58,8 @@ static void my_application_activate(GApplication* application) {
   FlView* view = fl_view_new(project);
 std::cerr << "Showing view\n";
   gtk_widget_show(GTK_WIDGET(view));
+
+  std::cerr << "adding container\n";
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
 
   std::cerr << "Registering plugins\n";
