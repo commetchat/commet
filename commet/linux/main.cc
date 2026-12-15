@@ -35,9 +35,8 @@ int main(int argc, char **argv)
     return is_overlay_debug;
   }
 
-  if (is_shortcut == 0)
-  {
-    g_autoptr(MyApplication) app = my_application_new();
-    return g_application_run(G_APPLICATION(app), argc, argv);
-  }
+  std::cerr << "Starting App\n";
+  g_autoptr(MyApplication) app = my_application_new();
+  return g_application_run(G_APPLICATION(app), argc, argv);
+  
 }

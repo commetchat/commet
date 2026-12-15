@@ -24,7 +24,6 @@ finish-args:
 - "--filesystem=xdg-download"
 - "--talk-name=org.freedesktop.Notifications"
 - "--talk-name=org.freedesktop.Flatpak"
-- "--talk-name=org.freedesktop.portal.Documents"
 - "--system-talk-name=org.freedesktop.NetworkManager"
 - "--env=LD_LIBRARY_PATH=/app/lib:/app/lib64"
 

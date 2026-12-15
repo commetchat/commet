@@ -20,40 +20,50 @@ G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
 
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
+  std::cerr << "Application activating\n";
   MyApplication* self = MY_APPLICATION(application);
 
 
   GList* windows = gtk_application_get_windows(GTK_APPLICATION(application));
 
   if (windows) {
+    std::cerr << "Presenting window\n";
     gtk_window_present(GTK_WINDOW(windows->data));
+    
     return;
   }
 
+  std::cerr << "Creating window\n";
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
 
-  
+  std::cerr << "Setting title\n";
   gtk_window_set_title(window, "commet");
   
   const string iconFilename = "assets/images/app_icon/app_icon_rounded.png";
   path execDir = canonical(read_symlink("/proc/self/exe")).parent_path();
   path iconPath = execDir / "data/flutter_assets" / iconFilename;
   gtk_window_set_icon_from_file(GTK_WINDOW(window), iconPath.c_str(), NULL);
+  std::cerr << "Set icon\n";
 
   gtk_window_set_default_size(window, 1280, 720);
   gtk_widget_show(GTK_WIDGET(window));
 
+  std::cerr << "Creaing project\n";
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_enable_impeller(project, FALSE);
   fl_dart_project_set_dart_entrypoint_arguments(project, self->dart_entrypoint_arguments);
 
+  std::cerr << "Creating view\n";
   FlView* view = fl_view_new(project);
+std::cerr << "Showing view\n";
   gtk_widget_show(GTK_WIDGET(view));
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
 
+  std::cerr << "Registering plugins\n";
   fl_register_plugins(FL_PLUGIN_REGISTRY(view));
 
+  std::cerr << "Grabbing focus\n";
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
 
@@ -93,6 +103,8 @@ static void my_application_class_init(MyApplicationClass* klass) {
 static void my_application_init(MyApplication* self) {}
 
 MyApplication* my_application_new() {
+
+  std::cerr << "Creating application\n";
   // Set the program name to the application ID, which helps various systems
   // like GTK and desktop environments map this running application to its
   // corresponding .desktop file. This ensures better integration by allowing

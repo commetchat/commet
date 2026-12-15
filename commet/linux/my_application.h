@@ -2,6 +2,11 @@
 #define FLUTTER_MY_APPLICATION_H_
 
 #include <gtk/gtk.h>
+#include <iostream>
+#include <stdio.h>
+#include <stdlib.h>
+#include <dlfcn.h>
+#include <string>
 
 G_DECLARE_FINAL_TYPE(MyApplication, my_application, MY, APPLICATION,
                      GtkApplication)
