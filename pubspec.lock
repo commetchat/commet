@@ -1132,6 +1132,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.12.0"
+  json_serializable:
+    dependency: transitive
+    description:
+      name: json_serializable
+      sha256: cc7822761b40be9237bcaae62b755ffe5453ceff96a0001f1f5f2439251c66f1
+      url: "https://pub.dev"
+    source: hosted
+    version: "6.15.2"
   just_the_tooltip:
     dependency: transitive
     description:
@@ -1877,6 +1885,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.3.1"
+  source_helper:
+    dependency: transitive
+    description:
+      name: source_helper
+      sha256: d445d96ae8b5e4818bfbc6327a9bb20900382ccfb324a5a3d077b1e068098eb0
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.6.0"
   source_span:
     dependency: transitive
     description:

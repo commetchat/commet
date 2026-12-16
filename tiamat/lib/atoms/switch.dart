@@ -41,20 +41,20 @@ class Switch extends StatefulWidget {
 }
 
 class _SwitchState extends State<Switch> {
-  late material.WidgetStateProperty<Icon?> thumbIcon;
+  material.WidgetStateProperty<Icon?>? thumbIcon;
   @override
   void initState() {
     super.initState();
-    thumbIcon = material.WidgetStateProperty.resolveWith<Icon?>(
-      (Set<material.WidgetState> states) {
-        if (states.contains(material.WidgetState.selected)) {
-          if (widget.onIcon == null) return null;
-          return Icon(widget.onIcon!);
-        }
-        if (widget.offIcon == null) return null;
-        return Icon(widget.offIcon!);
-      },
-    );
+    // thumbIcon = material.WidgetStateProperty.resolveWith<Icon?>(
+    //   (Set<material.WidgetState> states) {
+    //     if (states.contains(material.WidgetState.selected)) {
+    //       if (widget.onIcon == null) return null;
+    //       return Icon(widget.onIcon!, color: material.Theme.of(context).colorScheme.primary);
+    //     }
+    //     if (widget.offIcon == null) return null;
+    //     return Icon(widget.offIcon!, color: material.Theme.of(context).colorScheme.onPrimary);
+    //   },
+    // );
   }
 
   @override

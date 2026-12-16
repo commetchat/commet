@@ -1,5 +1,6 @@
+import 'package:tiamat/config/custom_theme/custom_borders.dart';
+import 'package:tiamat/config/custom_theme/custom_foundation.dart';
 import 'package:tiamat/config/style/theme_base.dart';
-import 'package:tiamat/config/style/theme_common.dart';
 import 'package:tiamat/config/style/theme_extensions.dart';
 import 'package:flutter/material.dart';
 
@@ -40,7 +41,10 @@ class ThemeLight {
 
     return ThemeBase.theme(scheme).copyWith(extensions: [
       const ThemeSettings(),
-      FoundationSettings(color: scheme.surfaceDim),
+      FoundationSettings(settings: CustomFoundation(color: scheme.surfaceDim)),
+      CustomThemeBorders({
+        "tile": CustomBorders(outerPadding: EdgeInsets.all(3), borderRadius: 6)
+      }),
       const ExtraColors(
           codeHighlight: Color(0xffc678dd),
           linkColor: Color.fromARGB(255, 80, 80, 255))

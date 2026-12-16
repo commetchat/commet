@@ -130,6 +130,7 @@ class _MainPageViewMobileState extends State<MainPageViewMobile> {
         }
       },
       child: Foundation(
+        skipImages: true,
         child: Stack(
           children: [
             OverlappingPanels(
@@ -143,8 +144,9 @@ class _MainPageViewMobileState extends State<MainPageViewMobile> {
                   shouldMainIgnoreInput = side != RevealSide.main;
                 });
               },
-              left: navigation(context),
+              left: Foundation(offset: -1, child: navigation(context)),
               main: Foundation(
+                offset: 0,
                 child: IgnorePointer(
                   ignoring: shouldMainIgnoreInput,
                   child: Container(key: mainPanelKey, child: mainPanel()),
@@ -161,30 +163,33 @@ class _MainPageViewMobileState extends State<MainPageViewMobile> {
 
   Widget? rightPanel(BuildContext context) {
     if (widget.state.currentRoom != null) {
-      return Tile(
-        caulkPadLeft: true,
-        caulkClipTopLeft: true,
-        caulkClipBottomLeft: true,
-        child: Column(
-          children: [
-            Tile.low(
-              child: ScaledSafeArea(
-                child: Container(),
-                bottom: false,
-                top: true,
-                left: false,
-                right: false,
-              ),
-            ),
-            Expanded(
-              child: RoomSidePanel(
-                key: ValueKey(
-                  "room-side-panel-${widget.state.currentRoom!.localId}",
+      return Foundation(
+        offset: 1,
+        child: Tile(
+          caulkPadLeft: false,
+          caulkClipTopLeft: true,
+          caulkClipBottomLeft: true,
+          child: Column(
+            children: [
+              Tile.low(
+                child: ScaledSafeArea(
+                  child: Container(),
+                  bottom: false,
+                  top: true,
+                  left: false,
+                  right: false,
                 ),
-                state: widget.state,
               ),
-            ),
-          ],
+              Expanded(
+                child: RoomSidePanel(
+                  key: ValueKey(
+                    "room-side-panel-${widget.state.currentRoom!.localId}",
+                  ),
+                  state: widget.state,
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -241,7 +246,6 @@ class _MainPageViewMobileState extends State<MainPageViewMobile> {
                     child: Tile.surfaceContainer(
                       caulkClipTopLeft: true,
                       caulkClipBottomLeft: true,
-                      caulkPadRight: true,
                       caulkClipTopRight: true,
                       caulkClipBottomRight: true,
                       child: SingleRoomsList(
@@ -261,7 +265,6 @@ class _MainPageViewMobileState extends State<MainPageViewMobile> {
             caulkPadTop: true,
             caulkClipTopRight: true,
             caulkBorderTop: true,
-            caulkPadRight: MediaQuery.of(context).mobile,
             child: ScaledSafeArea(
               bottom: true,
               top: false,
@@ -400,7 +403,6 @@ class _MainPageViewMobileState extends State<MainPageViewMobile> {
       child: Tile.surfaceContainer(
         caulkClipTopLeft: true,
         caulkClipBottomLeft: true,
-        caulkPadRight: true,
         caulkClipTopRight: true,
         caulkClipBottomRight: true,
         child: Padding(
@@ -432,7 +434,6 @@ class _MainPageViewMobileState extends State<MainPageViewMobile> {
       child: Tile.surfaceContainer(
         caulkClipTopLeft: true,
         caulkClipBottomLeft: true,
-        caulkPadRight: true,
         caulkClipTopRight: true,
         caulkClipBottomRight: true,
         child: Column(

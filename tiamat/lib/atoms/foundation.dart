@@ -1,40 +1,45 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:tiamat/config/style/theme_extensions.dart';
 
 class Foundation extends StatelessWidget {
-  const Foundation({required this.child, super.key});
+  const Foundation({
+    required this.child,
+    super.key,
+    this.skipImages = false,
+    this.offset = 0,
+  });
 
+  final double offset;
   final Widget child;
-
+  final bool skipImages;
   @override
   Widget build(BuildContext context) {
     var data = Theme.of(context).extension<FoundationSettings>();
 
-    bool alignImage =
-        [BoxFit.cover, BoxFit.fill].contains(data?.imageFit) == false;
+    var texture = data?.getTexture();
+    var alignment = data?.settings.alignment ?? AlignmentGeometry.center;
+
+    var size = MediaQuery.of(context).size;
+    var finaloffset = offset - ((alignment as Alignment).x);
+
     return Container(
-      color: data?.color,
+      color: data?.settings.color,
       child: Stack(
-        fit: data?.stackFit ?? StackFit.expand,
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
         children: [
-          if (data?.image != null)
-            if (!alignImage)
-              Image(
-                image: data!.image!,
-                fit: data.imageFit,
-              ),
-          if (data?.image != null)
-            if (alignImage)
-              Align(
-                alignment: data?.imageAlignment ?? Alignment.center,
-                child: Image(
-                  image: data!.image!,
-                  fit: data.imageFit,
-                ),
-              ),
-          child,
+          if (!skipImages && texture != null)
+            Image(
+              image: texture.image,
+              fit: data?.settings.fit ?? BoxFit.cover,
+              alignment: alignment == AlignmentGeometry.center
+                  ? alignment.add(AlignmentGeometry.xy(offset, 0))
+                  : alignment,
+            ),
+          Padding(
+            padding: data?.settings.padding ?? EdgeInsets.zero,
+            child: child,
+          )
         ],
       ),
     );

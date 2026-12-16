@@ -89,7 +89,7 @@ class SpaceSelectorState extends State<SpaceSelector> {
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   0,
-                  MediaQuery.of(context).scale().padding.top,
+                  MediaQuery.of(context).scale().padding.top + 4,
                   0,
                   0,
                 ),

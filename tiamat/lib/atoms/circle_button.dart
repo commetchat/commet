@@ -53,7 +53,7 @@ class CircleButton extends StatelessWidget {
                         alignment: Alignment.center,
                         child: Icon(
                           color: iconColor ??
-                              Theme.of(context).colorScheme.secondary,
+                              Theme.of(context).colorScheme.onSecondaryContainer,
                           icon,
                           size: radius,
                         ))
