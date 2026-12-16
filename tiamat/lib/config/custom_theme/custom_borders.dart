@@ -9,11 +9,13 @@ class CustomBorders {
   EdgeInsets? innerPadding;
   EdgeInsets? outerPadding;
   double? borderRadius;
+  double? borderThickness;
 
   CustomBorders({
     this.innerPadding,
     this.outerPadding,
     this.borderRadius,
+    this.borderThickness,
   });
 
   factory CustomBorders.fromJson(Map<String, dynamic> json) =>

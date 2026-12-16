@@ -347,6 +347,7 @@ class Tile extends StatelessWidget {
         innerPadding: border?.innerPadding ?? borderTheme?.innerPadding,
         outerPadding: border?.outerPadding ?? borderTheme?.outerPadding,
         borderRadius: border?.borderRadius ?? borderTheme?.borderRadius,
+        borderThickness: border?.borderThickness ?? borderTheme?.borderThickness,
       );
 
       var g = glass?.getGlass(t);
@@ -411,9 +412,11 @@ class Tile extends StatelessWidget {
         }
       }
 
+      if((borderTheme?.borderThickness ?? 0) > 0) {
       border = BorderSide(
           color: Theme.of(context).colorScheme.outline,
-          width: settings.caulkStrokeThickness);
+          width: borderTheme?.borderThickness ?? 10);
+      }
     }
 
     DecorationImage? image;
@@ -438,7 +441,6 @@ class Tile extends StatelessWidget {
       child: Container(
           decoration:
               BoxDecoration(borderRadius: radius, boxShadow: shadows?.shadows),
-          clipBehavior: Clip.antiAlias,
           child: BackdropFilter(
               filter: glassSigma != null && glassSigma > 0.0
                   ? ImageFilter.blur(sigmaX: glassSigma, sigmaY: glassSigma)
@@ -457,16 +459,19 @@ class Tile extends StatelessWidget {
                       right: borderRight ? border : BorderSide.none,
                       bottom: borderBottom ? border : BorderSide.none),
                 ),
-                child: Container(
-                  decoration: BoxDecoration(image: image),
-                  child: Padding(
-                      padding: EdgeInsetsGeometry.fromLTRB(
-                        borderTheme?.innerPadding?.left ?? 0,
-                        borderTheme?.innerPadding?.top ?? 0,
-                        borderTheme?.innerPadding?.right ?? 0,
-                        borderTheme?.innerPadding?.bottom ?? 0,
-                      ),
-                      child: child),
+                child: ClipRRect(
+                  borderRadius: radius,
+                  child: Container(
+                    decoration: BoxDecoration(image: image),
+                    child: Padding(
+                        padding: EdgeInsetsGeometry.fromLTRB(
+                          borderTheme?.innerPadding?.left ?? 0,
+                          borderTheme?.innerPadding?.top ?? 0,
+                          borderTheme?.innerPadding?.right ?? 0,
+                          borderTheme?.innerPadding?.bottom ?? 0,
+                        ),
+                        child: child),
+                  ),
                 ),
               ))),
     );

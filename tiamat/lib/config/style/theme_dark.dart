@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tiamat/config/custom_theme/custom_borders.dart';
 import 'package:tiamat/config/custom_theme/custom_foundation.dart';
 import 'package:tiamat/config/style/theme_base.dart';
 import 'package:tiamat/config/style/theme_extensions.dart';
@@ -32,11 +33,15 @@ class ThemeDark {
         tertiary: Color.fromARGB(255, 252, 191, 73),
         tertiaryContainer: Color.fromARGB(20, 252, 191, 73),
         brightness: Brightness.dark,
-        outline: ThemeDarkColors.surfaceContainerHigh);
+        outline: ThemeDarkColors.surface);
+    var base = ThemeBase.theme(scheme);
 
-    return ThemeBase.theme(scheme).copyWith(extensions: [
-      const ThemeSettings(caulkBorders: true, caulkBorderRadius: 1),
-      FoundationSettings(settings: CustomFoundation(color: scheme.surfaceDim)),
+    return base.copyWith(extensions: [
+      ThemeSettings(caulkBorders: true, caulkBorderRadius: 1),
+      CustomThemeBorders({
+        "tile": CustomBorders(outerPadding: EdgeInsets.all(3), borderRadius: 6)
+      }),
+      FoundationSettings(settings: CustomFoundation(color: Color.fromARGB(255, 32, 36, 39))),
       const ExtraColors(
           codeHighlight: Color(0xffc678dd),
           linkColor: Color.fromARGB(255, 120, 120, 255))
