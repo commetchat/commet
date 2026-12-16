@@ -441,26 +441,26 @@ class Tile extends StatelessWidget {
       child: Container(
           decoration:
               BoxDecoration(borderRadius: radius, boxShadow: shadows?.shadows),
-          child: BackdropFilter(
-              filter: glassSigma != null && glassSigma > 0.0
-                  ? ImageFilter.blur(sigmaX: glassSigma, sigmaY: glassSigma)
-                  : ImageFilter.matrix(Matrix4.identity().storage),
-              enabled: glassSigma != null && glassSigma > 0,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: glassOpacity != null && glassOpacity < 1.0
-                      ? color.withAlpha((glassOpacity * 255.0).toInt())
-                      : color,
-                  image: image,
-                  borderRadius: radius,
-                  border: Border(
-                      top: borderTop ? border : BorderSide.none,
-                      left: borderLeft ? border : BorderSide.none,
-                      right: borderRight ? border : BorderSide.none,
-                      bottom: borderBottom ? border : BorderSide.none),
-                ),
-                child: ClipRRect(
-                  borderRadius: radius,
+          child: ClipRRect(
+            borderRadius: radius,
+            child: BackdropFilter(
+                filter: glassSigma != null && glassSigma > 0.0
+                    ? ImageFilter.blur(sigmaX: glassSigma, sigmaY: glassSigma)
+                    : ImageFilter.matrix(Matrix4.identity().storage),
+                enabled: glassSigma != null && glassSigma > 0,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: glassOpacity != null && glassOpacity < 1.0
+                        ? color.withAlpha((glassOpacity * 255.0).toInt())
+                        : color,
+                    image: image,
+                    borderRadius: radius,
+                    border: Border(
+                        top: borderTop ? border : BorderSide.none,
+                        left: borderLeft ? border : BorderSide.none,
+                        right: borderRight ? border : BorderSide.none,
+                        bottom: borderBottom ? border : BorderSide.none),
+                  ),
                   child: Container(
                     decoration: BoxDecoration(image: image),
                     child: Padding(
@@ -472,8 +472,8 @@ class Tile extends StatelessWidget {
                         ),
                         child: child),
                   ),
-                ),
-              ))),
+                )),
+          )),
     );
 
     return result;
