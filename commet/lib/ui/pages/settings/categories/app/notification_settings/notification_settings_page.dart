@@ -42,11 +42,14 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
   }
 
   bool get canConfigureNotifications =>
-      PlatformUtils.isAndroid || PlatformUtils.isLinux;
+      PlatformUtils.isAndroid ||
+      PlatformUtils.isLinux ||
+      PlatformUtils.isWindows;
 
   @override
   Widget build(BuildContext context) {
     return Column(
+      spacing: 8,
       children: [
         if (canConfigureNotifications)
           Column(

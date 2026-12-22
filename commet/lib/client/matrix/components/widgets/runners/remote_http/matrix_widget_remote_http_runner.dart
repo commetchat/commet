@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:commet/client/components/widgets/widget_component.dart';
+import 'package:commet/client/matrix/components/widgets/runners/remote_http/matrix_built_in_widget_server.dart';
 import 'package:commet/client/matrix/components/widgets/runners/remote_http/matrix_remote_http_transceiver.dart';
 import 'package:commet/client/matrix/components/widgets/matrix_widget_capabilities_manager.dart';
 import 'package:commet/client/matrix/components/widgets/matrix_widget_component.dart';
@@ -65,6 +66,8 @@ class MatrixUserWidgetRemoteHttpRunner implements MatrixWidgetRunner {
 
   bool allowRemoteConnection;
 
+  MatrixBuiltInWidgetServer? builtInServer;
+
   MatrixUserWidgetRemoteHttpRunner({
     required this.room,
     required String url,
@@ -77,6 +80,8 @@ class MatrixUserWidgetRemoteHttpRunner implements MatrixWidgetRunner {
     required this.info,
     required this.useInsecureHttp,
     required this.allowRemoteConnection,
+    bool privileged = false,
+    this.builtInServer,
   }) {
     this.server = server;
     final String secret = RandomUtils.getRandomString(50); // "secret_password";
@@ -97,6 +102,7 @@ class MatrixUserWidgetRemoteHttpRunner implements MatrixWidgetRunner {
     eventHandler = MatrixWidgetMessageHandler(runner: this);
     capabilities = MatrixWidgetCapabilitiesManager(
       runner: this,
+      privileged: privileged,
       context: context,
     );
 
@@ -110,13 +116,13 @@ class MatrixUserWidgetRemoteHttpRunner implements MatrixWidgetRunner {
 
       Log.i("Launching browser with url: $url");
 
-      launchExternalBrowser(url);
+      launchExternalBrowser(url, disableStorage: builtInServer != null);
     } else {
       showConnectionInfo(secret, hostName, context);
     }
   }
 
-  void launchExternalBrowser(Uri url) async {
+  void launchExternalBrowser(Uri url, {bool disableStorage = false}) async {
     ErrorUtils.tryRun(
       navigator.currentContext!,
       () async {
@@ -153,6 +159,7 @@ class MatrixUserWidgetRemoteHttpRunner implements MatrixWidgetRunner {
           '--no-default-browser-check',
           '--disable-background-networking',
           '--disable-component-update',
+          if (disableStorage) '--incognito',
           '--user-data-dir=${temp}',
         ];
 
@@ -181,6 +188,11 @@ class MatrixUserWidgetRemoteHttpRunner implements MatrixWidgetRunner {
   @override
   Future<void> dispose() async {
     await server.close(force: true);
+
+    if (builtInServer != null) {
+      await builtInServer?.close();
+    }
+
     _onClosed.add(null);
     externalBrowserProcess?.kill(ProcessSignal.sigsegv);
   }
@@ -254,4 +266,7 @@ class MatrixUserWidgetRemoteHttpRunner implements MatrixWidgetRunner {
       },
     );
   }
+
+  @override
+  StreamController<void> onCapabilitiesUpdated = StreamController.broadcast();
 }

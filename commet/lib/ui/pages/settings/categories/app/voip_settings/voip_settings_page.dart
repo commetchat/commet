@@ -171,12 +171,22 @@ class _VoipSettingsPage extends State<VoipSettingsPage> {
         tiamat.Panel(
           mode: tiamat.TileType.surfaceContainerLow,
           header: headerVoipSettingsCallConnection,
-          child: BooleanPreferenceToggle(
-            preference: preferences.useFallbackTurnServer,
-            title: labelVoipSettingsStunFallback,
-            description: labelVoipSettingsStunFallbackDescription(
-              preferences.fallbackTurnServer.value,
-            ),
+          child: Column(
+            spacing: 8,
+            children: [
+              BooleanPreferenceToggle(
+                preference: preferences.useFallbackTurnServer,
+                title: labelVoipSettingsStunFallback,
+                description: labelVoipSettingsStunFallbackDescription(
+                  preferences.fallbackTurnServer.value,
+                ),
+              ),
+              BooleanPreferenceToggle(
+                preference: preferences.useBuiltinElementCall,
+                title: "Use embedded Element Call",
+                description: "Use a built-in instance of Element Call to connect calls. This may be more reliable, but wont be as tightly integrated in to the app",
+              ),
+            ],
           ),
         ),
         tiamat.Panel(

@@ -222,6 +222,7 @@ flutter:
     - assets/js/package/
     - assets/vodozemac/
     - assets/data/
+    - assets/widgets/
   shaders: 
     - assets/shader/texture_coordinate.frag
     - assets/shader/constellation.frag

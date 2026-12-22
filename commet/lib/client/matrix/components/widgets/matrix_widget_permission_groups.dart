@@ -258,6 +258,8 @@ class MatrixWidgetPermissionGroup {
         "org.matrix.msc3819.receive.to_device:m.call.replaces",
         "org.matrix.msc2762.send.event:org.matrix.msc4075.call.notify",
         "org.matrix.msc2762.send.event:org.matrix.msc4075.rtc.notification",
+        "org.matrix.msc4515.rtc_transports",
+        "org.matrix.msc4533.rtc_livekit_get_token",
         // Maybe these dont need to be in this category?
         "org.matrix.msc4157.send.delayed_event",
         "org.matrix.msc4157.update_delayed_event",

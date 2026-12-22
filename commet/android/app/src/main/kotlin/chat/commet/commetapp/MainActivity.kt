@@ -1,14 +1,18 @@
 package chat.commet.commetapp
 
+
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.AssetManager
+import android.util.Log
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import androidx.annotation.NonNull
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import io.flutter.FlutterInjector
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -70,6 +74,8 @@ fun registerMethods(flutterEngine: FlutterEngine, activity: Activity) {
                 val url = call.argument<String>("url");
                 val socketPath = call.argument<String>("socket");
                 val page = call.argument<String>("page");
+                val builtInFile = call.argument<String>("builtIn");
+
 
                 val intent = Intent().apply {
                     component = ComponentName(activity.applicationContext,  MatrixWidgetActivity::class.java)
@@ -77,6 +83,14 @@ fun registerMethods(flutterEngine: FlutterEngine, activity: Activity) {
                     putExtra("url", url)
                     putExtra("socket", socketPath)
                     putExtra("page", page)
+
+                    if(builtInFile != null) {
+                        val key = FlutterInjector.instance().flutterLoader()
+                            .getLookupKeyForAsset(builtInFile);
+                        Log.i("COMMET" , "Got asset key: " + key)
+                        val asset = activity.assets.open(key)
+                        putExtra("builtInKey", key)
+                    }
                 }
 
                 activity.startActivity(intent)

@@ -1,5 +1,6 @@
 import 'package:commet/client/components/widgets/widget_component.dart';
 import 'package:commet/client/matrix/components/widgets/capabilities/matrix_widget_capability.dart';
+import 'package:commet/client/matrix/components/widgets/capabilities/mx_capability_always_on_screen.dart';
 import 'package:commet/client/matrix/components/widgets/capabilities/mx_capability_delayed_events.dart';
 import 'package:commet/client/matrix/components/widgets/capabilities/mx_capability_download_file.dart';
 import 'package:commet/client/matrix/components/widgets/capabilities/mx_capability_get_media_config.dart';
@@ -15,6 +16,8 @@ import 'package:commet/client/matrix/components/widgets/capabilities/mx_capabili
 import 'package:commet/client/matrix/components/widgets/capabilities/mx_capability_timeline.dart';
 import 'package:commet/client/matrix/components/widgets/capabilities/mx_capability_turn_servers.dart';
 import 'package:commet/client/matrix/components/widgets/capabilities/mx_capability_upload_file.dart';
+import 'package:commet/client/matrix/components/widgets/capabilities/mx_capability_voip_get_rtc_transports.dart';
+import 'package:commet/client/matrix/components/widgets/capabilities/mx_capability_voip_livekit_get_token.dart';
 import 'package:commet/client/matrix/components/widgets/capabilities/voip_overlay_config_capability.dart';
 import 'package:commet/client/matrix/components/widgets/capabilities/voip_state_capability.dart';
 import 'package:commet/client/matrix/components/widgets/matrix_widget_component.dart';
@@ -196,6 +199,8 @@ class MatrixWidgetCapabilitiesManager
         data: {"requested": requested, "approved": approved},
       ),
     );
+
+    runner.onCapabilitiesUpdated.add(null);
   }
 
   static Map<
@@ -221,7 +226,9 @@ class MatrixWidgetCapabilitiesManager
     MatrixCapabilityVoipState.entry,
     MatrixCapabilityVoipOverlayConfiguration.entry,
     MatrixCapabilitySendDelayedEvent.entry,
-    // MatrixCapabilityAlwaysOnScreen.entry,
+    MatrixCapabilityAlwaysOnScreen.entry,
+    MatrixCapabilityVoipGetRtcTransports.entry,
+    MatrixCapabilityVoipLivekitGetToken.entry,
     // MatrixCapabilitySendStickyEvent.entry,
     // MatrixCapabilityReceiveStickyEvent.entry,
   ]);

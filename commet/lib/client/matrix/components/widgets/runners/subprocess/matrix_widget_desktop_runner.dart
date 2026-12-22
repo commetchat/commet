@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:commet/client/components/widgets/widget_component.dart';
+import 'package:commet/client/matrix/components/widgets/runners/remote_http/matrix_built_in_widget_server.dart';
 import 'package:commet/client/matrix/components/widgets/runners/subprocess/matrix_subprocess_widget_transceiver.dart';
 import 'package:commet/client/matrix/components/widgets/matrix_widget_capabilities_manager.dart';
 import 'package:commet/client/matrix/components/widgets/matrix_widget_component.dart';
@@ -51,6 +52,8 @@ class MatrixUserWidgetSubprocessRunner implements MatrixWidgetRunner {
   @override
   UserWidgetInfo info;
 
+  MatrixBuiltInWidgetServer? builtInServer;
+
   MatrixUserWidgetSubprocessRunner({
     required Process process,
     required this.room,
@@ -60,6 +63,7 @@ class MatrixUserWidgetSubprocessRunner implements MatrixWidgetRunner {
     this.hidden = false,
     this.privileged = false,
     required this.client,
+    this.builtInServer,
   }) {
     var tx = MatrixSubprocessWidgetTransceiver(process: process);
     this.process = process;
@@ -92,6 +96,10 @@ class MatrixUserWidgetSubprocessRunner implements MatrixWidgetRunner {
   @override
   Future<void> dispose() async {
     process.kill();
+    builtInServer?.close();
     _onClosed.add(null);
   }
+
+  @override
+  StreamController<void> onCapabilitiesUpdated = StreamController.broadcast();
 }
