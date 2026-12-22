@@ -570,13 +570,60 @@ class MessageInputState extends State<MessageInput> {
     prevSelection = controller.selection;
   }
 
+  bool shiftPressed = false;
+  bool shiftPressedOnLastEnterDown = false;
+
   KeyEventResult onKey(FocusNode node, KeyEvent event) {
     if (BuildConfig.MOBILE) return KeyEventResult.ignored;
 
+    // HardwareKeyboard.instance.isShiftPressed seemed to have some unreliability
+    // so we track it manually as well just in case
+    if (event.logicalKey == LogicalKeyboardKey.shiftLeft ||
+        event.logicalKey == LogicalKeyboardKey.shiftRight) {
+      if (event is KeyDownEvent) {
+        shiftPressed = true;
+      }
+
+      if (event is KeyUpEvent) {
+        shiftPressed = false;
+      }
+    }
+
+    if (event.logicalKey == LogicalKeyboardKey.enter && event is KeyDownEvent) {
+      shiftPressedOnLastEnterDown =
+          shiftPressed || HardwareKeyboard.instance.isShiftPressed;
+    }
+
+    if (event.logicalKey == LogicalKeyboardKey.tab) {
+      if (autoFillResults == null || autoFillResults!.isEmpty) {
+        autoFillSelection = null;
+        return KeyEventResult.ignored;
+      }
+
+      if (event is KeyDownEvent || event is KeyRepeatEvent) {
+        if (autoFillSelection == null) {
+          setState(() {
+            autoFillSelection = 0;
+            updateAutofillScroll();
+          });
+        } else {
+          setState(() {
+            autoFillSelection = (autoFillSelection! + 1);
+            if (autoFillSelection! >= autoFillResults!.length) {
+              autoFillSelection = 0;
+            }
+
+            updateAutofillScroll();
+          });
+        }
+      }
+
+      return KeyEventResult.handled;
+    }
+
     if (!preferences.disableTextCursorManagement.value) {
-      if (HardwareKeyboard.instance.isLogicalKeyPressed(
-        LogicalKeyboardKey.backspace,
-      )) {
+      if (event is KeyDownEvent &&
+          event.logicalKey == LogicalKeyboardKey.backspace) {
         var selection = controller.selection.baseOffset;
         var selectionEnd = controller.selection.extentOffset;
 
@@ -604,34 +651,17 @@ class MessageInputState extends State<MessageInput> {
       }
     }
 
-    if (HardwareKeyboard.instance.isLogicalKeyPressed(
-      LogicalKeyboardKey.keyV,
-    )) {
+    if (event.logicalKey == LogicalKeyboardKey.keyV && event is KeyUpEvent) {
       if (HardwareKeyboard.instance.isControlPressed) {
         readImageFromClipboard();
         return KeyEventResult.ignored;
       }
     }
 
-    if (HardwareKeyboard.instance.isLogicalKeyPressed(LogicalKeyboardKey.tab)) {
-      if (autoFillResults == null || autoFillResults!.isEmpty) {
-        autoFillSelection = null;
-        return KeyEventResult.ignored;
-      } else {
-        if (autoFillSelection == null) {
-          setState(() {
-            autoFillSelection = 0;
-            updateAutofillScroll();
-          });
-        } else {
-          setState(() {
-            autoFillSelection = (autoFillSelection! + 1);
-            if (autoFillSelection! >= autoFillResults!.length) {
-              autoFillSelection = 0;
-            }
-
-            updateAutofillScroll();
-          });
+    if (event.logicalKey == LogicalKeyboardKey.enter) {
+      if (autoFillSelection != null && autoFillRange != null) {
+        if (event is KeyUpEvent) {
+          applyAutoFill(autoFillResults![autoFillSelection!]);
         }
 
         return KeyEventResult.handled;
@@ -639,15 +669,10 @@ class MessageInputState extends State<MessageInput> {
     }
 
     if (widget.disableEnterToSend != true) {
-      if (HardwareKeyboard.instance.isLogicalKeyPressed(
-        LogicalKeyboardKey.enter,
-      )) {
-        if (autoFillSelection != null && autoFillRange != null) {
-          applyAutoFill(autoFillResults![autoFillSelection!]);
-          return KeyEventResult.handled;
-        }
-
-        if (HardwareKeyboard.instance.isShiftPressed) {
+      if (event.logicalKey == LogicalKeyboardKey.enter && event is KeyUpEvent) {
+        if (HardwareKeyboard.instance.isShiftPressed ||
+            shiftPressed ||
+            shiftPressedOnLastEnterDown) {
           return KeyEventResult.ignored;
         }
 
@@ -656,17 +681,14 @@ class MessageInputState extends State<MessageInput> {
       }
     }
 
-    if (HardwareKeyboard.instance.isLogicalKeyPressed(
-      LogicalKeyboardKey.escape,
-    )) {
+    if (event.logicalKey == LogicalKeyboardKey.escape && event is KeyUpEvent) {
       doCancelInteraction();
       return KeyEventResult.handled;
     }
 
-    if (HardwareKeyboard.instance.isLogicalKeyPressed(
-          LogicalKeyboardKey.arrowUp,
-        ) &&
-        controller.text.isEmpty) {
+    if (event.logicalKey == LogicalKeyboardKey.arrowUp &&
+        controller.text.isEmpty &&
+        event is KeyUpEvent) {
       widget.editLastMessage?.call();
     }
 
