@@ -71,6 +71,10 @@ class BuildConfig {
 
   static Uri donationRewardsApiHost = Uri.https("stripe-rewards.commet.chat");
 
+  static Uri webxdcRunnerUrl = Uri.parse(
+    "https://commet-webxdc.space/widget?widgetId=\$matrix_widget_id&perParticipantE2EE=true&userId=\$matrix_user_id&displayName=\$matrix_display_name&deviceId=\$org.matrix.msc3819.matrix_device_id&baseUrl=\$org.matrix.msc4039.matrix_base_url&roomId=\$matrix_room_id&safeArea=\$chat.commet.safe_area&chat.commet.color_scheme=\$chat.commet.color_scheme&sessionId=\$chat.commet.webxdc-adapter.session_id&applicationKey=\$chat.commet.webxdc-adapter.application_key&isSender=\$chat.commet.webxdc-adapter.is_sender",
+  );
+
   static const String _BUILD_DATE = String.fromEnvironment(
     'BUILD_DATE',
     defaultValue: "0",

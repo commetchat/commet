@@ -1185,7 +1185,10 @@ class MessageInputState extends State<MessageInput> {
         scrollable: false,
         context,
         builder: (context) {
-          return AttachmentProcessor(attachment: attachment);
+          return AttachmentProcessor(
+            attachment: attachment,
+            room: widget.room!,
+          );
         },
       );
 
@@ -1470,6 +1473,7 @@ class MessageInputState extends State<MessageInput> {
       scrollable: false,
       builder: (context) => AttachmentProcessor(
         attachment: PendingFileAttachment(data: image, size: image.length),
+        room: widget.room!,
       ),
     );
 
