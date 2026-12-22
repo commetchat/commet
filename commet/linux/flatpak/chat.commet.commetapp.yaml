@@ -27,6 +27,7 @@ finish-args:
 - "--talk-name=org.freedesktop.portal.Documents"
 - "--system-talk-name=org.freedesktop.NetworkManager"
 - "--env=LD_LIBRARY_PATH=/app/lib:/app/lib64"
+- "--env=FONTCONFIG_FILE=/app/etc/fonts/fontconfig-commet.conf"
 
 # permissions required for openvr / steamvr overlay
 - "--filesystem=xdg-config/openvr:rw"
@@ -124,6 +125,15 @@ modules:
     - type: git
       url: https://github.com/FFmpeg/nv-codec-headers.git
       commit: 855f8263d97bbdcaeabaaaa2997e1ccad7c52dc3
+
+  # https://github.com/flathub/io.github.friesi23.mhabit/pull/57
+  - name: fontconfig-workaround
+    buildsystem: simple
+    build-commands:
+      - install -Dm644 fontconfig-commet.conf /app/etc/fonts/fontconfig-commet.conf
+    sources:
+      - type: file
+        path: fontconfig-commet.conf
 
 - name: commetapp
   buildsystem: simple
