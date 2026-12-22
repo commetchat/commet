@@ -955,6 +955,7 @@ class MessageInputState extends State<MessageInput> {
           return ClipRRect(
             borderRadius: BorderRadiusGeometry.circular(widget.size),
             child: Material(
+              color: Colors.transparent,
               child: AdaptiveContextMenu(
                 modal: true,
                 items: canSend

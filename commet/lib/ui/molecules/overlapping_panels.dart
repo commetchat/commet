@@ -210,6 +210,11 @@ class OverlappingPanelsState extends State<OverlappingPanels>
   Widget build(BuildContext context) {
     double borderRadius = 20;
 
+    var borders = Theme.of(context).extension<CustomThemeBorders>();
+    var border = borders?.getBorder("tile");
+    var left = border?.outerPadding?.left ?? 3;
+    var right = border?.outerPadding?.right ?? 3;
+
     return GestureDetector(
       onHorizontalDragStart: (details) {
         widget.onDragStart?.call();
@@ -223,7 +228,7 @@ class OverlappingPanelsState extends State<OverlappingPanels>
       child: Stack(
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(0, 0, widget.restWidth + 3, 0),
+            padding: EdgeInsets.fromLTRB(0, 0, widget.restWidth + right, 0),
             child: ClipRRect(
               borderRadius: BorderRadius.only(
                 topRight: Radius.circular(borderRadius),
@@ -236,7 +241,7 @@ class OverlappingPanelsState extends State<OverlappingPanels>
             ),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(widget.restWidth + 3, 0, 0, 0),
+            padding: EdgeInsets.fromLTRB(widget.restWidth + left, 0, 0, 0),
             child: ClipRRect(
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(borderRadius),

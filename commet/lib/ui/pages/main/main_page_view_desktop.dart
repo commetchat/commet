@@ -55,35 +55,34 @@ class MainPageViewDesktop extends StatelessWidget {
                         children: [
                           Tile(
                             caulkPadTop: true,
+
                             caulkPadRight: true,
                             caulkClipTopRight: true,
+                            caulkBorderTop: true,
                             caulkClipBottomRight: true,
                             caulkBorderRight: true,
                             mode: TileType.surfaceDim,
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(0, 4, 0, 0),
-                              child: ScaledSafeArea(
-                                top: false,
-                                bottom: false,
-                                child: SideNavigationBar(
-                                  currentUser: state.currentUser,
-                                  onSpaceSelected: (space) {
-                                    state.selectSpace(space);
-                                  },
-                                  onHomeSelected: () {
-                                    state.selectHome();
-                                  },
-                                  clearSpaceSelection: () {
-                                    state.clearSpaceSelection();
-                                  },
-                                  onRoomsViewSelected: () {
-                                    state.selectRoomsView();
-                                  },
-                                  onDirectMessageSelected: (room) {
-                                    state.selectHome();
-                                    state.selectRoom(room);
-                                  },
-                                ),
+                            child: ScaledSafeArea(
+                              top: false,
+                              bottom: false,
+                              child: SideNavigationBar(
+                                currentUser: state.currentUser,
+                                onSpaceSelected: (space) {
+                                  state.selectSpace(space);
+                                },
+                                onHomeSelected: () {
+                                  state.selectHome();
+                                },
+                                clearSpaceSelection: () {
+                                  state.clearSpaceSelection();
+                                },
+                                onRoomsViewSelected: () {
+                                  state.selectRoomsView();
+                                },
+                                onDirectMessageSelected: (room) {
+                                  state.selectHome();
+                                  state.selectRoom(room);
+                                },
                               ),
                             ),
                           ),
@@ -92,6 +91,9 @@ class MainPageViewDesktop extends StatelessWidget {
                               caulkClipBottomLeft: true,
                               caulkClipTopRight: true,
                               caulkPadTop: true,
+                              caulkBorderTop: true,
+                              caulkBorderRight: true,
+                              caulkBorderLeft: true,
                               caulkClipBottomRight: true,
                               caulkClipTopLeft: true,
                               child: buildRoomPicker(context),
@@ -104,6 +106,9 @@ class MainPageViewDesktop extends StatelessWidget {
                       caulkPadTop: true,
                       caulkClipTopRight: true,
                       caulkBorderTop: true,
+                      caulkPadBottom: true,
+                      caulkBorderBottom: true,
+                      caulkClipBottomRight: true,
                       caulkPadRight: MediaQuery.of(context).mobile,
                       child: ScaledSafeArea(
                         top: false,
@@ -167,10 +172,13 @@ class MainPageViewDesktop extends StatelessWidget {
           Expanded(
             child: Tile(
               caulkPadLeft: true,
-              caulkClipTopLeft: true,
-              caulkClipBottomLeft: true,
               caulkPadTop: true,
               caulkPadBottom: true,
+              caulkBorderLeft: true,
+              caulkBorderTop: true,
+              caulkBorderBottom: true,
+              caulkClipBottomLeft: true,
+              caulkClipTopLeft: true,
               child: ScaledSafeArea(
                 child: HomeScreen(
                   clientManager: state.clientManager,
@@ -192,6 +200,8 @@ class MainPageViewDesktop extends StatelessWidget {
           Tile.low(
             caulkPadBottom: true,
             caulkPadLeft: true,
+            caulkPadTop: true,
+            caulkClipTopLeft: true,
             caulkClipBottomLeft: true,
             caulkBorderLeft: true,
             caulkBorderBottom: true,
@@ -226,6 +236,7 @@ class MainPageViewDesktop extends StatelessWidget {
                     caulkPadBottom: true,
                     caulkClipBottomLeft: true,
                     caulkClipBottomRight: true,
+                    caulkBorderBottom: false,
                     caulkBorderLeft: true,
                     child: RoomPrimaryView(
                       state.currentRoom!,
@@ -242,6 +253,7 @@ class MainPageViewDesktop extends StatelessWidget {
                     Widget result = Tile.surfaceContainer(
                       caulkPadLeft: true,
                       caulkPadBottom: true,
+                      caulkBorderBottom: true,
                       caulkClipBottomLeft: true,
                       caulkClipTopLeft: true,
                       child: child,

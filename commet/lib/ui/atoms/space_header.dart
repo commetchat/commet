@@ -53,9 +53,10 @@ class _SpaceHeaderState extends State<SpaceHeader> {
     var banner = widget.space.getComponent<SpaceBannerComponent>();
 
     return ClipRRect(
+      clipBehavior: Clip.antiAliasWithSaveLayer,
       borderRadius: const BorderRadius.only(
-        bottomLeft: Radius.circular(8),
-        bottomRight: Radius.circular(8),
+        bottomLeft: Radius.circular(4),
+        bottomRight: Radius.circular(4),
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints.expand(
