@@ -9,6 +9,7 @@ import 'package:commet/config/preferences/preference.dart';
 import 'package:commet/config/preferences/string_list_preference.dart';
 import 'package:commet/config/preferences/string_preference.dart';
 import 'package:commet/config/theme_config.dart';
+import 'package:commet/debug/log.dart';
 import 'package:commet/main.dart';
 import 'package:flutter/material.dart';
 import 'package:hotkey_manager/hotkey_manager.dart';
@@ -90,11 +91,15 @@ class Preferences {
     if (!PlatformUtils.isWeb) {
       var custom = await ThemeConfig.getThemeByName(preferences.theme.value);
       if (custom != null) {
-        var jsonString = await custom.readAsString();
-        var json = const JsonDecoder().convert(jsonString);
-        var themedata = await ThemeJsonConverter.fromJson(json, custom);
-        if (themedata != null) {
-          return themedata;
+        try {
+          var jsonString = await custom.readAsString();
+          var json = const JsonDecoder().convert(jsonString);
+          var themedata = await ThemeJsonConverter.fromJson(json, custom);
+          if (themedata != null) {
+            return themedata;
+          }
+        } catch (_) {
+          Log.i("Failed to load custom theme");
         }
       }
     }

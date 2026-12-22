@@ -146,7 +146,7 @@ class _RoomEmojiPackSettingsViewState extends State<RoomEmojiPackSettingsView> {
                                   Icon(
                                     color: Theme.of(context)
                                         .colorScheme
-                                        .secondaryContainer,
+                                        .secondary,
                                     size: 20,
                                     Icons.emoji_emotions,
                                   ),
@@ -154,7 +154,7 @@ class _RoomEmojiPackSettingsViewState extends State<RoomEmojiPackSettingsView> {
                                   Icon(
                                     color: Theme.of(context)
                                         .colorScheme
-                                        .secondaryContainer,
+                                        .secondary,
                                     Icons.sticky_note_2_rounded,
                                   ),
                                 tiamat.IconToggle(
@@ -303,7 +303,7 @@ class EmoticonPackEditor extends StatelessWidget {
                                     Icon(
                                       color: Theme.of(context)
                                           .colorScheme
-                                          .secondaryContainer,
+                                          .secondary,
                                       size: 20,
                                       Icons.emoji_emotions,
                                     ),
@@ -311,14 +311,14 @@ class EmoticonPackEditor extends StatelessWidget {
                                     Icon(
                                       color: Theme.of(context)
                                           .colorScheme
-                                          .secondaryContainer,
+                                          .secondary,
                                       Icons.sticky_note_2_rounded,
                                     ),
                                   if (e.usage == EmoticonUsage.inherit)
                                     Icon(
                                       color: Theme.of(context)
                                           .colorScheme
-                                          .secondaryContainer,
+                                          .secondary,
                                       Icons.arrow_downward,
                                     ),
                                 ],
