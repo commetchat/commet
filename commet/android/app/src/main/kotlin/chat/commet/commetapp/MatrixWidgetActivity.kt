@@ -275,7 +275,13 @@ class MatrixWidgetActivity : AppCompatActivity() {
         webView.webViewClient = WidgetWebViewClient(view, webView, density, builtInZip);
 
         webView.settings.javaScriptEnabled = true;
-        webView.settings.domStorageEnabled = true;
+
+        if(builtInFileKey != null) {
+            webView.settings.domStorageEnabled = false;
+        } else {
+            webView.settings.domStorageEnabled = true;
+        }
+        
         webView.setPadding(0, 0, 0, 0)
         webView.clipToPadding = false
         webView.loadDataWithBaseURL("http://localhost/commet_widget_runner", page!!, "text/html", "UTF-8", null);

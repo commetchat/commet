@@ -116,13 +116,13 @@ class MatrixUserWidgetRemoteHttpRunner implements MatrixWidgetRunner {
 
       Log.i("Launching browser with url: $url");
 
-      launchExternalBrowser(url);
+      launchExternalBrowser(url, disableStorage: builtInServer != null);
     } else {
       showConnectionInfo(secret, hostName, context);
     }
   }
 
-  void launchExternalBrowser(Uri url) async {
+  void launchExternalBrowser(Uri url, {bool disableStorage = false}) async {
     ErrorUtils.tryRun(
       navigator.currentContext!,
       () async {
@@ -159,6 +159,7 @@ class MatrixUserWidgetRemoteHttpRunner implements MatrixWidgetRunner {
           '--no-default-browser-check',
           '--disable-background-networking',
           '--disable-component-update',
+          if (disableStorage) '--incognito',
           '--user-data-dir=${temp}',
         ];
 
