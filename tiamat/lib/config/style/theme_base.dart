@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:tiamat/config/custom_theme/custom_borders.dart';
 import 'package:tiamat/config/style/theme_common.dart';
 import 'package:tiamat/config/style/theme_extensions.dart';
 
@@ -48,8 +49,11 @@ class ThemeBase {
               ],
             ),
             titleLarge: TextStyle(fontWeight: FontWeight.w800)),
-        extensions: const [
+        extensions: [
           ThemeSettings(caulkBorders: true, caulkBorderRadius: 1),
+          CustomThemeBorders({
+            "tile": CustomBorders(outerPadding: EdgeInsets.all(2), borderRadius: 4)
+          }),
           ExtraColors(
             codeHighlight: Color(0xffc678dd),
             linkColor: Color.fromARGB(255, 120, 120, 255),

@@ -1,7 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/src/widgets/framework.dart';
-import 'package:flutter/src/widgets/placeholder.dart';
-import 'package:flutter/widgets.dart';
 import 'package:widgetbook_annotation/widgetbook_annotation.dart';
 import 'icon_button.dart' as icon;
 
@@ -77,7 +74,7 @@ class _IconToggleState extends State<IconToggle> {
         size: widget.size,
         iconColor: widget.state
             ? m.Theme.of(context).colorScheme.primary
-            : m.Theme.of(context).colorScheme.onPrimary,
+            : m.Theme.of(context).colorScheme.surfaceContainerLowest,
         onPressed: () => widget.onPressed?.call(!widget.state),
         backgroundColor: widget.backgroundColor);
   }

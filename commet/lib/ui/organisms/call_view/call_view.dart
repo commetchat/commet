@@ -174,9 +174,10 @@ class _CallViewState extends State<CallView> {
                     ),
                   if (canHangUp)
                     tiamat.CircleButton(
-                      color: Theme.of(context).colorScheme.errorContainer,
+                      color: Theme.of(context).colorScheme.error,
                       radius: buttonRadius,
                       icon: Icons.call_end,
+                      iconColor: Theme.of(context).colorScheme.onError,
                       onPressed: () async {
                         await widget.hangUp?.call();
                         setState(() {});
