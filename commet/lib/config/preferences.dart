@@ -516,6 +516,11 @@ class Preferences {
     defaultValue: true,
   );
 
+  BoolPreference lastSendOriginalState = BoolPreference(
+    "last_send_original_state",
+    defaultValue: false,
+  );
+
   BoolPreference showMediaInNotifications = BoolPreference(
     "show_media_in_notifications",
     defaultValue: true,
