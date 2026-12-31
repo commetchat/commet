@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:commet/client/attachment.dart';
+import 'package:commet/main.dart';
 import 'package:commet/ui/atoms/scaled_safe_area.dart';
 import 'package:commet/ui/molecules/file_preview.dart';
 import 'package:commet/ui/molecules/video_player/video_player_controller.dart';
@@ -41,7 +42,7 @@ class _AttachmentProcessorState extends State<AttachmentProcessor> {
 
   bool canProcessData = false;
   bool containsGpsData = false;
-  bool sendOriginalFile = false;
+  bool sendOriginalFile = preferences.lastSendOriginalState.value;
 
   bool processing = false;
 
@@ -171,6 +172,7 @@ class _AttachmentProcessorState extends State<AttachmentProcessor> {
           state: sendOriginalFile,
           onChanged: (value) => setState(() {
             sendOriginalFile = value;
+            preferences.lastSendOriginalState.set(sendOriginalFile);
           }),
         ),
       ],
